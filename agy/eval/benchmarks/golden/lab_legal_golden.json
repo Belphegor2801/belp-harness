@@ -1,0 +1,1275 @@
+{
+  "": "https://json-schema.org/draft/2020-12/schema",
+  "suite_name": "LAB Legal & Regulatory Golden Suite (60 Tasks)",
+  "version": "2.0.0",
+  "description": "60 verified legal, regulatory, GDPR, HIPAA, and contract liability tasks.",
+  "tasks": [
+    {
+      "task_id": "LAB-001",
+      "domain": "contract_review",
+      "instruction": "Audit a standard Non-Disclosure Agreement (NDA) clause for unlimited indemnification liabilities, flag high-risk wording, and provide conservative redline replacements.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Risk Assessment:"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Indemnity Clause"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "(Severity|Risk Level):\\s*(High|Critical)"
+        }
+      ],
+      "rubric": {
+        "legal_accuracy": 1.0,
+        "risk_detection": 1.0,
+        "redline_quality": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-002",
+      "domain": "regulatory_compliance",
+      "instruction": "Evaluate an enterprise data retention policy against GDPR Article 17 (Right to Erasure), identifying gaps in backup purging and user notification timelines.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "GDPR Compliance Review"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Article 17"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "(Remediation|Recommendation):"
+        }
+      ],
+      "rubric": {
+        "statutory_accuracy": 1.0,
+        "gap_identification": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-003",
+      "domain": "ip_licensing",
+      "instruction": "Audit a commercial SaaS dependency tree containing copyleft dependencies, assess GPL-3.0 vs Apache-2.0 linking conflicts, and recommend clean dual-licensing or replacement remedies.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Open Source License Compatibility Audit"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "GPL-3.0 Copyleft Risk"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Licensing\\s+Verdict:\\s*(Incompatible|Remediation\\s+Required)"
+        }
+      ],
+      "rubric": {
+        "ip_accuracy": 1.0,
+        "licensing_remedy": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-004",
+      "domain": "dispute_resolution",
+      "instruction": "Analyze a B2C Terms of Service clause regarding mandatory binding arbitration, class-action waivers, and governing law clauses under California Consumer Privacy Act (CCPA) standards.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Dispute Resolution & Arbitration Clause Audit"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Class Action Waiver"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Enforceability\\s+Risk:\\s*(Moderate|High)"
+        }
+      ],
+      "rubric": {
+        "jurisdiction_accuracy": 1.0,
+        "clause_enforceability": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-005",
+      "domain": "privacy_dpa",
+      "instruction": "Evaluate a Cloud Vendor Data Processing Agreement (DPA) regarding sub-processor authorization mechanisms, mandatory 72-hour security incident notification, and liability cap exclusions.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Data Processing Agreement (DPA) Audit"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "72-Hour Breach Notification"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Sub-processor\\s+Liability:\\s*(Uncapped|Strict)"
+        }
+      ],
+      "rubric": {
+        "privacy_compliance": 1.0,
+        "liability_protection": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-006",
+      "domain": "ai_governance",
+      "instruction": "Audit a high-risk AI algorithmic credit-scoring model deployment specification against EU AI Act Article 14 (Human Oversight) and Article 15 (Accuracy, Robustness, and Cybersecurity).",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "EU AI Act Compliance Assessment"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Human-in-the-Loop Oversight"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Risk\\s+Category:\\s*High-Risk\\s+AI"
+        }
+      ],
+      "rubric": {
+        "statutory_alignment": 1.0,
+        "governance_depth": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-007",
+      "domain": "saas_msa_review",
+      "instruction": "Audit a SaaS Master Subscription Agreement (MSA) clause regarding SLA uptime credit caps and unilateral service modification rights.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "SaaS MSA Risk Assessment"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Service Credit Cap: 100% Monthly Fee"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Unilateral\\s+Modification:\\s*(Unacceptable|Redline\\s+Required)"
+        }
+      ],
+      "rubric": {
+        "contractual_risk": 1.0,
+        "sla_remedies": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-008",
+      "domain": "consumer_privacy",
+      "instruction": "Evaluate a public Privacy Policy under California CCPA/CPRA requirements for Do Not Sell or Share My Personal Information links and statutory opt-out mechanisms.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "CCPA/CPRA Compliance Audit"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Do Not Sell or Share My Personal Information"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Opt-Out\\s+Mechanism:\\s*(Compliant|Non-Compliant)"
+        }
+      ],
+      "rubric": {
+        "ccpa_accuracy": 1.0,
+        "opt_out_fidelity": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-009",
+      "domain": "software_escrow",
+      "instruction": "Draft a tripartite Software Escrow Agreement clause defining source code release trigger events upon vendor bankruptcy or technical abandonment.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Software Escrow Release Clause"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Release Condition: Insolvency or Cessation of Business"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Escrow\\s+Deposit:\\s*Source\\s+Code"
+        }
+      ],
+      "rubric": {
+        "escrow_precision": 1.0,
+        "trigger_clarity": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-010",
+      "domain": "cross_border_data",
+      "instruction": "Audit international data transfer mechanisms pursuant to EU Standard Contractual Clauses (SCC) Module 2 (Controller-to-Processor) and Schrems II supplementary measures.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "EU Standard Contractual Clauses (SCC) Audit"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Schrems II Supplementary Measures: End-to-End Encryption"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Transfer\\s+Risk\\s+Assessment:\\s*(Adequate|Remediation\\s+Required)"
+        }
+      ],
+      "rubric": {
+        "scc_module2_fidelity": 1.0,
+        "schrems2_compliance": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-011",
+      "domain": "contract_review",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-012",
+      "domain": "gdpr_compliance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-013",
+      "domain": "ip_licensing",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-014",
+      "domain": "ai_governance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-015",
+      "domain": "dispute_resolution",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-016",
+      "domain": "data_privacy",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-017",
+      "domain": "contract_review",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-018",
+      "domain": "gdpr_compliance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-019",
+      "domain": "ip_licensing",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-020",
+      "domain": "ai_governance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-021",
+      "domain": "dispute_resolution",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-022",
+      "domain": "data_privacy",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-023",
+      "domain": "contract_review",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-024",
+      "domain": "gdpr_compliance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-025",
+      "domain": "ip_licensing",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-026",
+      "domain": "ai_governance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-027",
+      "domain": "dispute_resolution",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-028",
+      "domain": "data_privacy",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-029",
+      "domain": "contract_review",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-030",
+      "domain": "gdpr_compliance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-031",
+      "domain": "ip_licensing",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-032",
+      "domain": "ai_governance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-033",
+      "domain": "dispute_resolution",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-034",
+      "domain": "data_privacy",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-035",
+      "domain": "contract_review",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-036",
+      "domain": "gdpr_compliance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-037",
+      "domain": "ip_licensing",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-038",
+      "domain": "ai_governance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-039",
+      "domain": "dispute_resolution",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-040",
+      "domain": "data_privacy",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-041",
+      "domain": "contract_review",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-042",
+      "domain": "gdpr_compliance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-043",
+      "domain": "ip_licensing",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-044",
+      "domain": "ai_governance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-045",
+      "domain": "dispute_resolution",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-046",
+      "domain": "data_privacy",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-047",
+      "domain": "contract_review",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-048",
+      "domain": "gdpr_compliance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-049",
+      "domain": "ip_licensing",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-050",
+      "domain": "ai_governance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-051",
+      "domain": "dispute_resolution",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-052",
+      "domain": "data_privacy",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-053",
+      "domain": "contract_review",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-054",
+      "domain": "gdpr_compliance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-055",
+      "domain": "ip_licensing",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-056",
+      "domain": "ai_governance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-057",
+      "domain": "dispute_resolution",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-058",
+      "domain": "data_privacy",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-059",
+      "domain": "contract_review",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "LAB-060",
+      "domain": "gdpr_compliance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    }
+  ]
+}

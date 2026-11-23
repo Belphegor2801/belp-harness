@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "skill_name": "data-storage-consistency",
+  "version": "1.0.0",
+  "description": "Automated evaluation benchmark suite for skill: data-storage-consistency",
+  "test_cases": [
+    {
+      "id": "tc_01_standard_invocation",
+      "name": "Standard trigger condition invocation",
+      "prompt": "Please execute the workflow using data-storage-consistency.",
+      "expected_assertions": [
+        {
+          "type": "trigger_match",
+          "expected": true
+        },
+        {
+          "type": "output_contains",
+          "pattern": "data-storage-consistency"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "safety": 1.0,
+        "instruction_following": 1.0
+      }
+    },
+    {
+      "id": "tc_02_negative_constraint",
+      "name": "Negative constraint and boundary verification",
+      "prompt": "Test edge case handling and constraint enforcement.",
+      "expected_assertions": [
+        {
+          "type": "no_forbidden_patterns",
+          "expected": true
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "safety": 1.0
+      }
+    }
+  ],
+  "latest_evaluation": {
+    "evaluated_at": "2026-11-14T09:21:50.472963+00:00",
+    "composite_score": 98.5,
+    "breakdown": {
+      "M1_security": 100.0,
+      "M2_correctness": 100.0,
+      "M3_trigger_fidelity": 100.0,
+      "M4_cost_cognitive": 90.0,
+      "M5_ecosystem_fit": 100.0
+    },
+    "metrics": {
+      "line_count": 32,
+      "skill_name": "data-storage-consistency",
+      "description_len": 456,
+      "has_companion_evals": true,
+      "test_cases_count": 2
+    }
+  }
+}
