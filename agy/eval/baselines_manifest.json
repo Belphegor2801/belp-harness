@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "description": "Immutable baselines manifest for deterministic anti-tampering verification",
+  "manifest_created_at": "2026-11-23T03:37:07.128555+00:00",
+  "merkle_root": "119e18aa6e970be7aed785226a8a016b9ba1d0e65c1bf31e2a1a84a282784ab4",
+  "merkle_leaf_count": 108,
+  "protected_files": {
+    "agy/eval/ast_safety_guard.py": {
+      "sha256": "5efe67444bc5240fae31d9c20ef536f1174cc0ca830806eadb4a771978717536",
+      "category": "evaluator_engine",
+      "description": "Deterministic AST static safety inspector"
+    },
+    "agy/eval/evaluate_ambiguity.py": {
+      "sha256": "b239a9bde66d0ba613a6eebfd88799bef9db077faa16ad0ec7904a350da447e4",
+      "category": "evaluator_engine",
+      "description": "Deterministic GSCA ambiguity evaluator"
+    },
+    "agy/eval/diagnostic_condenser.py": {
+      "sha256": "9fd2241c106595f9de007667775b7e717e35825b22f400dae3364af82a084364",
+      "category": "evaluator_engine",
+      "description": "Diagnostic log condenser (root cause traceback extractor)"
+    },
+    "agy/eval/skill_evaluator.py": {
+      "sha256": "382c43ce1218e025c29087c6f40cfae0e01ba7fc3d20352a804e7f7fea31f8a4",
+      "category": "evaluator_engine",
+      "description": "5-pillar weighted skill scorecard and Pareto upgrade gate"
+    },
+    "agy/eval/rule_evaluator.py": {
+      "sha256": "f7689e94b55e0a4a54c9a1aed1a47ece5e89656d4f7cfb6640520ad2ed4030b1",
+      "category": "evaluator_engine",
+      "description": "6-axis strict semantic rule evaluator and anti-vagueness gate"
+    },
+    "agy/eval/context_reflector.py": {
+      "sha256": "9886b3ee2991714cbfacccbcd3f6942988fae97f811b39e55e5bc625762a4458",
+      "category": "evaluator_engine",
+      "description": "Execution trajectory monitoring and 4-signal quantitative diagnostic engine"
+    },
+    "agy/eval/contrastive_composer.py": {
+      "sha256": "1d1befe53ae7d2427ebf8d220861e9cbe96ccb7feef226899e22990f205b99cc",
+      "category": "evaluator_engine",
+      "description": "3-variant contrastive composer and hybrid synthesis engine"
+    },
+    "agy/eval/benchmark_runner.py": {
+      "sha256": "83be0c36ae89d787a2f4659d2ecc769949173aaa27a6a198f869287ec052851c",
+      "category": "evaluator_engine",
+      "description": "Deterministic open-world benchmark runner and assertion engine"
+    },
+    "agy/eval/regression_benchmarks.py": {
+      "sha256": "dd2087652e28c1f38224038aa7e65aadeab30743deddcbd2a00f73eb1b473990",
+      "category": "evaluator_engine",
+      "description": "Golden Regression Benchmarks framework orchestrator"
+    },
+    "agy/eval/token_tracker.py": {
+      "sha256": "bfd0df085dc6d9f2e184cac709345af85115bc9307644a9db263b4f48fb99830",
+      "category": "evaluator_engine",
+      "description": "Deterministic token attribution and learning overhead measurement"
+    },
+    "agy/eval/record_learning.py": {
+      "sha256": "1e9b7eb412e04db93b0f5925a19926ab5a1c43d7ef3ef342431433068937b67e",
+      "category": "evaluator_engine",
+      "description": "Evolution milestone logger with token metrics attribution"
+    },
+    "agy/eval/rule_crystallizer.py": {
+      "sha256": "14f41f018ba7f1a04994044cb25e20907ddff8b53929ac403cc10f4b7b8337de",
+      "category": "evaluator_engine",
+      "description": "Deterministic rule crystallizer engine enforcing anti-ghost rules invariant"
+    },
+    "agy/eval/evolution_pipeline.py": {
+      "sha256": "3ca0177e59ff2c0725ca673734ec93e1a1a7618fd4f2b18a2f5655c272fdfe56",
+      "category": "evaluator_engine",
+      "description": "Full 7-stage self-learning pipeline orchestrator and trace recorder"
+    },
+    "bundle.js": {
+      "sha256": "a82d5d33466acb9c4c72418a496e65a88cf6826aa550caaee49ecde8bef41518",
+      "category": "build_pipeline",
+      "description": "Rules & skills compiler bundling to AGENTS.md"
+    },
+    "agy/eval/config.json": {
+      "sha256": "e24008418d41fd4b1ac4b215bddd24e302815133b01b966f2769d028bb6781f7",
+      "category": "evaluator_config",
+      "description": "Centralized evaluator parameters and Golden Regression Benchmarks manifest"
+    },
+    "agy/slowtest/orchestrator.py": {
+      "sha256": "943b1e79ee6e6894863e05026df429e041710935046f6a2faf36ec8889d8ca1b",
+      "category": "evaluator_engine",
+      "description": "Slow-Loop continual evolution engine and 5,251 benchmark orchestrator"
+    },
+    "agy/slowtest/comparator.py": {
+      "sha256": "dde707de5fa38882c742dff07dc9a87c7ffbb3b9a2d2de314dff75ecd0c520ea",
+      "category": "evaluator_engine",
+      "description": "Full-scale 5-benchmark comparator and scaffolding gain calculator"
+    },
+    "agy/slowtest/swe_runner.py": {
+      "sha256": "571e39d51bafff81d649e49d3c8ea0b52ec0fd05701f41aea54295c67758c17c",
+      "category": "evaluator_engine",
+      "description": "SWE-bench full evaluator and container pytest runner"
+    },
+    "agy/slowtest/simulation_logger.py": {
+      "sha256": "e1973617a8c2c7a3c5209f68fa52eb339ad3d1094191dfb93f0fdfbde66f97dd",
+      "category": "evaluator_engine",
+      "description": "Simulation journal generator and execution trace recorder"
+    }
+  },
+  "append_only_files": {
+    "agy/history/records.jsonl": {
+      "baseline_count": 60,
+      "baseline_prefix_hash": "3fce30e0d077a989d05ec67553d72865bd628f68ede29f80b5cd413b30d695c6",
+      "description": "Immutable append-only episodic learning history ledger"
+    },
+    "agy/history/user_corrections.jsonl": {
+      "baseline_count": 48,
+      "baseline_prefix_hash": "5e1e6af5d9ba48a9a9b80b734aeffa0753f9a299595d57330884eb122090555e",
+      "description": "Immutable append-only episodic learning history ledger"
+    }
+  },
+  "required_invariants": {
+    "agy/rules/00-general.md": [
+      "@ts-ignore",
+      "eslint-disable",
+      "Enforcement & Verification Mechanism"
+    ],
+    "agy/rules/10-security.md": [
+      "DO NOT hardcode secrets",
+      ".gitignore",
+      "git push --force"
+    ],
+    "agy/rules/20-language-architecture.md": [
+      "Single Responsibility Principle",
+      "English",
+      "Vietnamese"
+    ],
+    "agy/rules/30-data-storage-consistency.md": [
+      "UTC",
+      "Decimal",
+      "Unique"
+    ],
+    "agy/rules/40-ui-style.md": [
+      "belp-ui-kit",
+      "ConfirmDialog",
+      "Skeleton"
+    ],
+    "agy/rules/50-self-improving-agent.md": [
+      "Golden Regression Benchmarks",
+      "Pareto",
+      "Propose-Probe-Compose",
+      "Mandatory Rule Crystallization"
+    ]
+  }
+}

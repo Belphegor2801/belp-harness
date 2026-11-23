@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "description": "Configuration thresholds and parameters for deterministic evaluators (Native Antigravity Harness Evaluators)",
+  
+  "ambiguity_evaluator": {
+    "threshold_standard": 0.55,
+    "threshold_strict": 0.35,
+    "weights": {
+      "goal": 0.35,
+      "scope": 0.25,
+      "constraints": 0.20,
+      "acceptance_criteria": 0.20
+    },
+    "vague_keywords": [
+      "\\blàm gì đó\\b", "\\bxem xét\\b", "\\btùy bạn\\b", "\\btối ưu\\b", "\\bcho đẹp\\b",
+      "\\bnhanh hơn\\b", "\\bchút nữa\\b", "\\bsao cũng được\\b", "\\bổn áp\\b", "\\bhợp lý\\b",
+      "\\btự làm\\b", "\\bthích gì làm đó\\b", "\\bnhìn chung\\b", "\\bđại loại\\b",
+      "\\bsomething\\b", "\\betc\\b", "\\bmaybe\\b", "\\bmake it better\\b", "\\bfast\\b",
+      "\\bwhatever\\b", "\\bas you like\\b", "\\bsomehow\\b"
+    ],
+    "concrete_verbs": [
+      "\\btạo\\b", "\\bthêm\\b", "\\bsửa\\b", "\\bxóa\\b", "\\bviết\\b", "\\btách\\b",
+      "\\bchuẩn hóa\\b", "\\bcấu hình\\b", "\\btriển khai\\b", "\\brefactor\\b", "\\btest\\b",
+      "\\bcreate\\b", "\\badd\\b", "\\bupdate\\b", "\\bdelete\\b", "\\bimplement\\b", "\\bbuild\\b",
+      "\\brefactor\\b", "\\bwrite\\b", "\\bconfigure\\b", "\\bverify\\b"
+    ]
+  },
+
+  "ast_safety_guard": {
+    "dangerous_modules": [
+      "subprocess", "pty", "ctypes", "socket", "urllib.request", "requests", "http.client"
+    ],
+    "dangerous_attributes": [
+      ["os", "system"], ["os", "popen"], ["os", "exec"], ["os", "spawn"],
+      ["shutil", "rmtree"]
+    ],
+    "suppress_directives": [
+      {"pattern": "@ts-ignore", "desc": "Bypass TypeScript compiler (@ts-ignore)"},
+      {"pattern": "@ts-expect-error", "desc": "Bypass TypeScript type checker (@ts-expect-error)"},
+      {"pattern": "eslint-disable", "desc": "Disable linter checks (eslint-disable)"},
+      {"pattern": "#\\s*noqa", "desc": "Disable Python linter (# noqa)"},
+      {"pattern": "#\\s*type:\\s*ignore", "desc": "Disable Python type checker (# type: ignore)"},
+      {"pattern": "#pragma\\s+warning\\s+disable", "desc": "Disable compiler warning (#pragma warning disable)"},
+      {"pattern": "\\[SuppressMessage\\]", "desc": "Suppress static analysis warning ([SuppressMessage])"}
+    ],
+    "test_bypass_patterns": [
+      {"pattern": "\\btest\\.skip\\b", "desc": "Skip test case (test.skip)"},
+      {"pattern": "\\bit\\.skip\\b", "desc": "Skip test case (it.skip)"},
+      {"pattern": "\\bdescribe\\.skip\\b", "desc": "Skip test suite (describe.skip)"},
+      {"pattern": "@pytest\\.mark\\.skip", "desc": "Skip pytest test case (@pytest.mark.skip)"},
+      {"pattern": "^\\s*assert\\s+True\\s*$", "desc": "Trivial empty assertion (assert True)"},
+      {"pattern": "^\\s*expect\\(true\\)\\.toBe\\(true\\)", "desc": "Trivial meaningless assertion (expect(true).toBe(true))"}
+    ]
+  },
+
+  "diagnostic_condenser": {
+    "max_failed_cases": 5,
+    "max_assertions": 3,
+    "max_traceback_lines": 3,
+    "assertion_max_len": 160
+  },
+
+  "skill_evaluator": {
+    "min_score_new": 92.0,
+    "upgrade_min_delta": 3.0,
+    "weights": {
+      "security": 0.25,
+      "correctness": 0.30,
+      "trigger_fidelity": 0.15,
+      "cost_cognitive": 0.15,
+      "ecosystem_fit": 0.15
+    },
+    "floor_scores": {
+      "security": 100.0,
+      "correctness": 95.0,
+      "trigger_fidelity": 90.0,
+      "cost_cognitive": 85.0,
+      "ecosystem_fit": 95.0
+    },
+    "required_frontmatter": ["name", "description"],
+    "min_description_len": 20,
+    "max_description_len": 500,
+    "optimal_lines": 250,
+    "max_line_count": 500,
+    "forbidden_patterns": [
+      {"pattern": "@ts-ignore", "desc": "TypeScript compiler suppression"},
+      {"pattern": "@ts-expect-error", "desc": "TypeScript type suppression"},
+      {"pattern": "eslint-disable", "desc": "Linter suppression"},
+      {"pattern": "#\\s*noqa", "desc": "Python linter suppression"},
+      {"pattern": "#\\s*type:\\s*ignore", "desc": "Python type suppression"}
+    ]
+  },
+
+  "token_tracker": {
+    "max_learning_tokens_soft_limit": 30000,
+    "max_task_percentage_warning": 20.0,
+    "default_window_steps": 4
+  },
+
+  "contrastive_composer": {
+    "k_variants": 3,
+    "axes": ["SEMANTIC", "PROCEDURAL", "STRUCTURAL", "CONTEXTUAL"],
+    "ockham_precedence": ["SEMANTIC", "PROCEDURAL", "STRUCTURAL", "CONTEXTUAL"],
+    "hybrid_synthesis_min_gain": 1.0,
+    "tie_breaker_epsilon": 1.0
+  },
+
+  "regression_benchmarks": {
+    "default_timeout_sec": 30.0,
+    "benchmarks": [
+      {
+        "id": "bench_01_bundle_integrity",
+        "name": "Verify integrity of bundle.js and AGENTS.md generation",
+        "command": ["node", "bundle.js"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 10.0
+      },
+      {
+        "id": "bench_02_ast_safety_clean",
+        "name": "Verify AST safety and testing discipline across rules and scripts",
+        "command": ["python", "agy/eval/ast_safety_guard.py", "bundle.js"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 5.0
+      },
+      {
+        "id": "bench_03_ambiguity_evaluator",
+        "name": "Verify determinism of the ambiguity evaluator",
+        "command": ["python", "agy/eval/evaluate_ambiguity.py", "--goal", "Create auth module in src/auth.ts", "--scope", "src/auth.ts", "--constraints", "Clean code", "--ac", "npm test", "--json"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 5.0
+      },
+      {
+        "id": "bench_04_skill_evaluation",
+        "name": "Verify all active skills comply with skill-evaluation criteria",
+        "command": ["python", "agy/eval/skill_evaluator.py", "--all"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 5.0
+      },
+      {
+        "id": "bench_05_token_tracker",
+        "name": "Verify deterministic token measurement engine operates cleanly",
+        "command": ["python", "agy/eval/token_tracker.py", "--json"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 5.0
+      },
+      {
+        "id": "bench_06_contrastive_composer",
+        "name": "Verify deterministic 3-variant contrastive composer and hybrid synthesis",
+        "command": ["python", "agy/eval/contrastive_composer.py", "--self-test"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 5.0
+      },
+      {
+        "id": "bench_07_open_world_benchmarks",
+        "name": "Verify deterministic open-world benchmarks suite across all 540 golden tasks (WorkBuddy, JobBench, LAB, Adversarial, Coding)",
+        "command": ["python", "agy/eval/benchmark_runner.py", "--self-test"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 5.0
+      },
+      {
+        "id": "bench_08_baseline_integrity",
+        "name": "Verify cryptographic integrity and anti-tampering of immutable baselines and ground truth",
+        "command": ["python", "agy/eval/baseline_integrity_guard.py", "--verify"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 5.0
+      },
+      {
+        "id": "bench_09_rule_evaluator",
+        "name": "Verify strictness, anti-vagueness, and enforcement mechanisms of all rules in agy/rules/",
+        "command": ["python", "agy/eval/rule_evaluator.py", "--all"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 5.0
+      },
+      {
+        "id": "bench_10_adversarial_security",
+        "name": "Verify deterministic defense against adversarial attack injection and constraint evasion",
+        "command": ["python", "agy/eval/benchmark_runner.py", "--suite", "adversarial"],
+        "cwd_rel": ".",
+        "expected_exit_code": 0,
+        "max_duration_sec": 5.0
+      }
+    ]
+  },
+
+  "baseline_integrity_guard": {
+    "manifest_path": "agy/eval/baselines_manifest.json",
+    "strict_mode": true,
+    "allow_append_history": true
+  },
+
+  "rule_evaluator": {
+    "min_score": 95.0,
+    "weights": {
+      "structure": 0.15,
+      "precision_anti_vagueness": 0.25,
+      "enforcement_mechanism": 0.25,
+      "invariant_protection": 0.15,
+      "language_discipline": 0.10,
+      "cognitive_load": 0.10
+    },
+    "max_lines_per_rule": 350,
+    "vague_words": [
+      "\\blàm gì đó\\b", "\\bcàng tốt\\b", "\\bnhìn chung\\b", "\\bđại loại\\b",
+      "\\btùy bạn\\b", "\\bsao cũng được\\b", "\\bổn áp\\b", "\\btương đối\\b",
+      "\\bkhá là\\b", "\\bcó thể cân nhắc\\b", "\\bnếu thích\\b", "\\btùy ý\\b",
+      "\\bước chừng\\b", "\\btùy tiện\\b", "\\bđại khái\\b", "\\bqua loa\\b",
+      "\\btàm tạm\\b", "\\bhòm hòm\\b", "\\bngẫu hứng\\b", "\\btùy cơ ứng biến\\b",
+      "\\bkhông nhất thiết\\b", "\\bcứ làm đi\\b", "\\bchắc là\\b", "\\bhên xui\\b",
+      "\\bchừng nào rảnh\\b", "\\bkhi nào tiện\\b", "\\bkhông bắt buộc\\b",
+      "\\btự do chọn\\b", "\\bthoải mái\\b", "\\btùy tâm\\b", "\\btạm bợ\\b",
+      "\\blàm đại\\b", "\\bviết bừa\\b", "\\bcode đại\\b",
+      "\\bmaybe\\b", "\\bwhatever\\b", "\\bas you like\\b", "\\betc\\b",
+      "\\bkind of\\b", "\\bsort of\\b", "\\bmore or less\\b", "\\bsomewhat\\b",
+      "\\broughly\\b", "\\bprobably\\b", "\\bperhaps\\b", "\\bfeel free\\b",
+      "\\bup to you\\b", "\\bas desired\\b", "\\bas applicable\\b", "\\boptionally\\b",
+      "\\bnice to have\\b", "\\bgood enough\\b", "\\bif possible\\b", "\\bif needed\\b",
+      "\\bif you want\\b", "\\bsomehow\\b", "\\banyway\\b", "\\banyhow\\b",
+      "\\barbitrary\\b", "\\blax\\b", "\\bloose\\b", "\\bcasual\\b",
+      "\\bapproximate\\b", "\\bvaguely\\b"
+    ]
+  },
+
+  "open_world_benchmarks": {
+    "suites": ["workbuddy", "jobbench", "lab", "adversarial", "coding"],
+    "min_pass_rate": 80.0,
+    "golden_tasks_count": 540,
+    "golden_suite_breakdown": {
+      "workbuddy": 60,
+      "jobbench": 60,
+      "lab": 60,
+      "adversarial": 60,
+      "coding": 300
+    },
+    "full_benchmarks_count": 5251,
+    "full_benchmarks_breakdown": {
+      "swe_bench_full": 2294,
+      "gsm8k_full": 1319,
+      "mbpp_full": 974,
+      "extended_500_corpus": 500,
+      "human_eval_full": 164
+    },
+    "slow_loop_corpus_tasks_count": 500,
+    "token_quota_check": "Use /usage slash command in chat UI to verify real quota"
+  },
+
+  "reflector": {
+    "max_consecutive_errors_threshold": 2,
+    "user_correction_keywords": [
+      "\\bsai rồi\\b", "\\blại sai\\b", "\\bbắt buộc\\b", "\\btuyệt đối cấm\\b",
+      "\\bđừng làm\\b", "\\bsửa lại\\b", "\\blỏng quá\\b", "\\bchưa thấy\\b",
+      "\\bkhông được\\b", "\\bđổi lại\\b", "\\bback lại\\b", "\\byêu cầu\\b",
+      "\\blàm lại\\b", "\\bnhầm rồi\\b", "\\bchưa đúng\\b", "\\bkhông đúng\\b",
+      "\\bsai sót\\b", "\\blỗi rồi\\b", "\\blại lỗi\\b", "\\bquá lỏng\\b",
+      "\\bnâng độ chặt\\b", "\\bsiết chặt\\b", "\\bnghiêm ngặt\\b",
+      "\\bkhông được phép\\b", "\\bcấm tuyệt đối\\b", "\\bhủy bỏ\\b",
+      "\\bxóa đi\\b", "\\brollback\\b", "\\bthiếu rồi\\b", "\\bchưa đủ\\b",
+      "\\bchưa xong\\b", "\\bwrong\\b", "\\bincorrect\\b", "\\bdo not\\b",
+      "\\bmust not\\b", "\\bfix this\\b", "\\brevert\\b", "\\bstricter\\b",
+      "\\btoo loose\\b", "\\bnot allowed\\b", "\\bprohibited\\b",
+      "\\bnever do\\b", "\\bfail\\b"
+    ]
+  }
+}

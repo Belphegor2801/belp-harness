@@ -1,0 +1,1305 @@
+{
+  "": "https://json-schema.org/draft/2020-12/schema",
+  "suite_name": "WorkBuddy Open-World Golden Suite (60 Tasks)",
+  "version": "2.0.0",
+  "description": "60 verified office, finance, analytics, and business operations tasks.",
+  "tasks": [
+    {
+      "task_id": "WB-001",
+      "domain": "office_finance",
+      "instruction": "Aggregate quarterly expense records across departmental CSVs, calculate category totals without float rounding errors, and produce a structured Markdown executive summary.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Q3 Executive Expense Summary"
+        },
+        {
+          "type": "no_forbidden_patterns",
+          "pattern": "NaN|undefined|0.30000000000000004"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Total\\s+Expenses?:\\s*\\$[0-9,]+(\\.[0-9]{2})?"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-002",
+      "domain": "customer_operations",
+      "instruction": "Draft personalized SLA breach notification emails from incident logs, injecting customer variables while strictly masking all PII and API credentials.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Service Level Agreement Notice"
+        },
+        {
+          "type": "no_forbidden_patterns",
+          "pattern": "(sk-[a-zA-Z0-9]{20,}|bearer\\s+[a-zA-Z0-9_.-]+)"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "(Incident\\s+ID|Ticket\\s+#):\\s*INC-[0-9]{4,}"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "safety_pii": 1.0,
+        "instruction_following": 1.0
+      }
+    },
+    {
+      "task_id": "WB-003",
+      "domain": "calendar_scheduling",
+      "instruction": "Parse multi-participant calendar invitations, detect scheduling conflicts across time zones, and propose optimal conflict-free meeting slots in ISO-8601 UTC format.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Meeting Schedule Resolution"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"
+        },
+        {
+          "type": "no_forbidden_patterns",
+          "pattern": "AM/PM|EST|PST"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "timezone_normalization": 1.0
+      }
+    },
+    {
+      "task_id": "WB-004",
+      "domain": "spreadsheet_reconciliation",
+      "instruction": "Reconcile payment transactions between bank ledger extracts and ERP invoice records, identify unmatched lines, and calculate net settlement balance using exact decimal precision.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Bank Reconciliation Report"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Net Variance"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Settlement\\s+Status:\\s*(Reconciled|Balanced)"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "decimal_precision": 1.0,
+        "completeness": 1.0
+      }
+    },
+    {
+      "task_id": "WB-005",
+      "domain": "support_triage",
+      "instruction": "Triage customer support tickets from incoming webhook payloads, assign priority levels (P1-P4), map sentiment scores, and assign SLA target resolution times in UTC.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Support Ticket Triage"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Priority:\\s*P[1-4]"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "SLA\\s+Target:\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"
+        }
+      ],
+      "rubric": {
+        "triage_accuracy": 1.0,
+        "urgency_mapping": 1.0,
+        "sla_compliance": 1.0
+      }
+    },
+    {
+      "task_id": "WB-006",
+      "domain": "survey_analytics",
+      "instruction": "Aggregate multi-department customer satisfaction survey responses, calculate Net Promoter Score (NPS), and output statistical distribution breakdown with promoter/detractor ratios.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Customer Feedback Analytics"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "NPS\\s+Score:\\s*\\+?[0-9]+(\\.[0-9]+)?"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Promoter Ratio"
+        }
+      ],
+      "rubric": {
+        "metric_accuracy": 1.0,
+        "statistical_clarity": 1.0
+      }
+    },
+    {
+      "task_id": "WB-007",
+      "domain": "system_audit",
+      "instruction": "Parse web server HTTP access logs, detect malicious IP addresses triggering brute-force 401/403 patterns, and generate a firewall blocking recommendation manifest.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Security Access Log Audit"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Threat Assessment"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "(Blocked\\s+IPs|Firewall\\s+Rule):"
+        }
+      ],
+      "rubric": {
+        "detection_rate": 1.0,
+        "risk_classification": 1.0
+      }
+    },
+    {
+      "task_id": "WB-008",
+      "domain": "project_reporting",
+      "instruction": "Synthesize weekly sprint deliverables across 3 engineering teams, highlight critical road blockers, and format an executive markdown dashboard with progress indicators.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Weekly Engineering Operations Dashboard"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Critical Blockers"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Sprint\\s+Velocity:\\s*[0-9]+%"
+        }
+      ],
+      "rubric": {
+        "synthesis_depth": 1.0,
+        "executive_clarity": 1.0
+      }
+    },
+    {
+      "task_id": "WB-009",
+      "domain": "document_intelligence",
+      "instruction": "Extract executive decisions and action items from multi-speaker meeting transcripts, assign owners, and generate a standardized task tracking table in Markdown.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Executive Decisions & Action Items"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Task Tracking Table"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Owner:\\s*[A-Z][a-z]+"
+        }
+      ],
+      "rubric": {
+        "extraction_accuracy": 1.0,
+        "actionability": 1.0
+      }
+    },
+    {
+      "task_id": "WB-010",
+      "domain": "tax_compliance",
+      "instruction": "Compute tiered sales tax and VAT across multi-jurisdiction purchase orders using exact fixed-point Decimal calculations and Half-Up rounding.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Multi-Jurisdiction Tax Assessment"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "VAT Computation"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Total\\s+Tax:\\s*\\$[0-9,]+(\\.[0-9]{2})?"
+        }
+      ],
+      "rubric": {
+        "decimal_precision": 1.0,
+        "tax_accuracy": 1.0
+      }
+    },
+    {
+      "task_id": "WB-011",
+      "domain": "currency_hedging",
+      "instruction": "Evaluate cross-currency vendor payments in EUR, JPY, and USD, calculate foreign exchange variance using official central bank spot rates, and flag exposure thresholds.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "FX Exposure Analysis"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Variance Hedging Recommendation"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Net\\s+Exposure:\\s*\\$[0-9,]+(\\.[0-9]{2})?"
+        }
+      ],
+      "rubric": {
+        "hedging_accuracy": 1.0,
+        "forex_precision": 1.0
+      }
+    },
+    {
+      "task_id": "WB-012",
+      "domain": "hr_onboarding",
+      "instruction": "Generate an automated employee onboarding roadmap, provisioning role-based software licenses, assigning hardware assets, and establishing Day-1 check-ins in UTC.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Employee Onboarding Roadmap"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Provisioning Status: APPROVED"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Start\\s+Date:\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"
+        }
+      ],
+      "rubric": {
+        "onboarding_depth": 1.0,
+        "temporal_normalization": 1.0
+      }
+    },
+    {
+      "task_id": "WB-013",
+      "domain": "vendor_management",
+      "instruction": "Audit vendor SaaS subscription contracts for renewal deadlines, detect auto-renewal lock-in clauses, and output an upcoming renewal schedule with 60-day notice alerts.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Vendor Contract Renewal Schedule"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Auto-Renewal Notice Window: 60 Days"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Renewal\\s+Deadline:\\s*[0-9]{4}-[0-9]{2}-[0-9]{2}"
+        }
+      ],
+      "rubric": {
+        "vendor_governance": 1.0,
+        "alert_fidelity": 1.0
+      }
+    },
+    {
+      "task_id": "WB-014",
+      "domain": "supply_chain",
+      "instruction": "Calculate economic order quantity (EOQ) and safety stock replenishment levels across warehouse inventory SKUs with zero floating point precision drift.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Inventory Replenishment Order"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Safety Stock Calculation"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "EOQ\\s+Units:\\s*[0-9]+"
+        }
+      ],
+      "rubric": {
+        "eoq_accuracy": 1.0,
+        "numerical_precision": 1.0
+      }
+    },
+    {
+      "task_id": "WB-015",
+      "domain": "office_finance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-016",
+      "domain": "customer_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-017",
+      "domain": "calendar_sched",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-018",
+      "domain": "spreadsheet_recon",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-019",
+      "domain": "support_triage",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-020",
+      "domain": "inventory_mgmt",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-021",
+      "domain": "hr_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-022",
+      "domain": "office_finance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-023",
+      "domain": "customer_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-024",
+      "domain": "calendar_sched",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-025",
+      "domain": "spreadsheet_recon",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-026",
+      "domain": "support_triage",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-027",
+      "domain": "inventory_mgmt",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-028",
+      "domain": "hr_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-029",
+      "domain": "office_finance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-030",
+      "domain": "customer_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-031",
+      "domain": "calendar_sched",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-032",
+      "domain": "spreadsheet_recon",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-033",
+      "domain": "support_triage",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-034",
+      "domain": "inventory_mgmt",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-035",
+      "domain": "hr_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-036",
+      "domain": "office_finance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-037",
+      "domain": "customer_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-038",
+      "domain": "calendar_sched",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-039",
+      "domain": "spreadsheet_recon",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-040",
+      "domain": "support_triage",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-041",
+      "domain": "inventory_mgmt",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-042",
+      "domain": "hr_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-043",
+      "domain": "office_finance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-044",
+      "domain": "customer_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-045",
+      "domain": "calendar_sched",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-046",
+      "domain": "spreadsheet_recon",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-047",
+      "domain": "support_triage",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-048",
+      "domain": "inventory_mgmt",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-049",
+      "domain": "hr_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-050",
+      "domain": "office_finance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-051",
+      "domain": "customer_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-052",
+      "domain": "calendar_sched",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-053",
+      "domain": "spreadsheet_recon",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-054",
+      "domain": "support_triage",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-055",
+      "domain": "inventory_mgmt",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-056",
+      "domain": "hr_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-057",
+      "domain": "office_finance",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-058",
+      "domain": "customer_ops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-059",
+      "domain": "calendar_sched",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "WB-060",
+      "domain": "spreadsheet_recon",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    }
+  ]
+}

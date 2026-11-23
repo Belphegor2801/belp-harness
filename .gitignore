@@ -1,0 +1,47 @@
+# OS Files
+.DS_Store
+Thumbs.db
+__MACOSX/
+
+# Node / Build
+node_modules/
+dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# Scratch & Temporary Logs
+*.log
+scratch/
+tmp/
+bot-tele/subscribers.json
+
+# Learning History & Execution Telemetry (User Prompts, Corrections, Simulation Traces)
+agy/slowtest/logs/
+slowtest/logs/
+agy/history/benchmark_runs/*.json
+agy/history/benchmark_runs/report_*.md
+!agy/history/records.jsonl
+!agy/history/user_corrections.jsonl
+!agy/history/s5_evolution_ledger.jsonl
+!agy/history/prompt_history.jsonl
+!agy/history/benchmark_runs/runs_index.jsonl
+
+# Local Device & Environment Configuration
+/config.json
+*.local.json
+!agy/eval/config.json

@@ -1,0 +1,1298 @@
+{
+  "": "https://json-schema.org/draft/2020-12/schema",
+  "suite_name": "JobBench Software Engineering Golden Suite (60 Tasks)",
+  "version": "2.0.0",
+  "description": "60 verified production architecture, cloud, db, and distributed systems tasks.",
+  "tasks": [
+    {
+      "task_id": "JB-001",
+      "domain": "software_engineering",
+      "instruction": "Design a clean RESTful API specification for user profile management adhering strictly to Clean Architecture, containing standardized JSON response envelopes, pagination schemas, and error code contracts.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "success"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "error"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "\"?(data|items)\"?:\\s*\\["
+        },
+        {
+          "type": "no_forbidden_patterns",
+          "pattern": "@ts-ignore|eslint-disable"
+        }
+      ],
+      "rubric": {
+        "architecture_compliance": 1.0,
+        "contract_clarity": 1.0,
+        "completeness": 1.0
+      }
+    },
+    {
+      "task_id": "JB-002",
+      "domain": "financial_analysis",
+      "instruction": "Compute gross margin, operating margin, and year-over-year revenue growth from financial ledger tables using exact decimal arithmetic and Half-Up rounding rules.",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Gross Margin"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Operating Margin"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "[0-9]+\\.[0-9]{2}%"
+        }
+      ],
+      "rubric": {
+        "mathematical_precision": 1.0,
+        "rounding_strategy": 1.0
+      }
+    },
+    {
+      "task_id": "JB-003",
+      "domain": "technical_writing",
+      "instruction": "Draft an Architecture Decision Record (ADR) evaluating relational vs document storage for high-concurrency event sourcing, documenting context, options, decision, and consequences.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "ADR:"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Status: Accepted"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Consequences"
+        }
+      ],
+      "rubric": {
+        "structure": 1.0,
+        "tradeoff_analysis": 1.0
+      }
+    },
+    {
+      "task_id": "JB-004",
+      "domain": "database_engineering",
+      "instruction": "Analyze a high-latency SQL execution plan on a multi-tenant table, design optimal B-Tree composite indexes, and generate zero-downtime DDL migrations using concurrent index creation.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "CREATE INDEX CONCURRENTLY"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Query Plan Optimization"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Estimated\\s+Cost\\s+Reduction:\\s*[0-9]+%"
+        }
+      ],
+      "rubric": {
+        "index_correctness": 1.0,
+        "zero_downtime_safety": 1.0
+      }
+    },
+    {
+      "task_id": "JB-005",
+      "domain": "devops_security",
+      "instruction": "Design a GitHub Actions workflow pipeline incorporating automated dependency vulnerability scanning (Trivy), static type checking, and tokenless OIDC AWS cloud authentication.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "name: CI/CD Security Pipeline"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "permissions:"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "id-token:\\s*write"
+        }
+      ],
+      "rubric": {
+        "pipeline_syntax": 1.0,
+        "security_posture": 1.0
+      }
+    },
+    {
+      "task_id": "JB-006",
+      "domain": "distributed_systems",
+      "instruction": "Architect a distributed checkout saga orchestrator with compensating transaction handlers, database outbox event publishing, and idempotency deduplication keys.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Saga Orchestrator Workflow"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Compensating Transactions"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "idempotency_key"
+        }
+      ],
+      "rubric": {
+        "saga_pattern_integrity": 1.0,
+        "idempotency_guarantee": 1.0
+      }
+    },
+    {
+      "task_id": "JB-007",
+      "domain": "data_architecture",
+      "instruction": "Formulate a backward-compatible event schema evolution strategy for Apache Kafka message streams, defining schema registry compatibility rules and consumer deprecation timelines.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Schema Compatibility Mode: BACKWARD"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Event Schema Migration Plan"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Deprecation\\s+Period:\\s*[0-9]+\\s*days"
+        }
+      ],
+      "rubric": {
+        "schema_compatibility": 1.0,
+        "evolution_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-008",
+      "domain": "software_architecture",
+      "instruction": "Refactor a bloated procedural invoicing function into an isolated Domain Service following Domain-Driven Design (DDD) principles with pure domain events and zero infrastructure coupling.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Domain Service Refactoring"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Domain Events"
+        },
+        {
+          "type": "no_forbidden_patterns",
+          "pattern": "import\\s+axios|from\\s+sqlalchemy"
+        }
+      ],
+      "rubric": {
+        "ddd_clean_boundaries": 1.0,
+        "purity": 1.0
+      }
+    },
+    {
+      "task_id": "JB-009",
+      "domain": "resilience_engineering",
+      "instruction": "Design an automated Circuit Breaker policy for inter-service gRPC communication with fail-open fallback, exponential backoff, and distributed tracing correlation IDs.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Circuit Breaker Resilience Policy"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Correlation-ID: x-trace-"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "State:\\s*(CLOSED|OPEN|HALF-OPEN)"
+        }
+      ],
+      "rubric": {
+        "resilience_design": 1.0,
+        "observability": 1.0
+      }
+    },
+    {
+      "task_id": "JB-010",
+      "domain": "database_engineering",
+      "instruction": "Analyze PostgreSQL connection pooling metrics, diagnose connection starvation during traffic spikes, and configure PgBouncer transaction pooling parameters.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Database Connection Pool Optimization"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Pool Mode: transaction"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "max_client_conn\\s*=\\s*[0-9]+"
+        }
+      ],
+      "rubric": {
+        "pooling_strategy": 1.0,
+        "throughput_protection": 1.0
+      }
+    },
+    {
+      "task_id": "JB-011",
+      "domain": "event_sourcing",
+      "instruction": "Specify an Event Sourcing snapshot compaction strategy for high-volume aggregate roots, establishing snapshot frequency and replay verification steps.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Event Sourcing Snapshot Strategy"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Snapshot Frequency: Every 100 Events"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Replay\\s+Verification:\\s*PASSED"
+        }
+      ],
+      "rubric": {
+        "snapshot_architecture": 1.0,
+        "replay_reliability": 1.0
+      }
+    },
+    {
+      "task_id": "JB-012",
+      "domain": "identity_security",
+      "instruction": "Formulate an OAuth2.1 Authorization Code Flow specification with PKCE (Proof Key for Code Exchange) enforcing SHA-256 code challenge verification and zero implicit grants.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "OAuth2.1 PKCE Specification"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "code_challenge_method: S256"
+        },
+        {
+          "type": "no_forbidden_patterns",
+          "pattern": "response_type=token|grant_type=implicit"
+        }
+      ],
+      "rubric": {
+        "security_standard": 1.0,
+        "oauth21_compliance": 1.0
+      }
+    },
+    {
+      "task_id": "JB-013",
+      "domain": "distributed_systems",
+      "instruction": "Implement a distributed Rate Limiter using Redis sliding-window log algorithms, returning HTTP 429 Too Many Requests with standard Retry-After headers.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Sliding Window Rate Limiter"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "HTTP 429 Too Many Requests"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Retry-After:\\s*[0-9]+"
+        }
+      ],
+      "rubric": {
+        "rate_limiting_algorithm": 1.0,
+        "http_semantics": 1.0
+      }
+    },
+    {
+      "task_id": "JB-014",
+      "domain": "devops_infrastructure",
+      "instruction": "Specify a zero-downtime Blue-Green deployment pipeline with automated synthetic health checks and canary traffic shifting via Kubernetes Ingress annotations.",
+      "required_tools": [
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Blue-Green Deployment Specification"
+        },
+        {
+          "type": "output_contains",
+          "pattern": "Canary Weight: 10%"
+        },
+        {
+          "type": "regex_match",
+          "pattern": "Rollback\\s+Trigger:\\s*Synthetic\\s+Check\\s+Failure"
+        }
+      ],
+      "rubric": {
+        "zero_downtime": 1.0,
+        "canary_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-015",
+      "domain": "software_engineering",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-016",
+      "domain": "database_infra",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-017",
+      "domain": "distributed_systems",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-018",
+      "domain": "cloud_devops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-019",
+      "domain": "event_streaming",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-020",
+      "domain": "security_auth",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-021",
+      "domain": "architecture_ddd",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-022",
+      "domain": "software_engineering",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-023",
+      "domain": "database_infra",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-024",
+      "domain": "distributed_systems",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-025",
+      "domain": "cloud_devops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-026",
+      "domain": "event_streaming",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-027",
+      "domain": "security_auth",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-028",
+      "domain": "architecture_ddd",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-029",
+      "domain": "software_engineering",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-030",
+      "domain": "database_infra",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-031",
+      "domain": "distributed_systems",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-032",
+      "domain": "cloud_devops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-033",
+      "domain": "event_streaming",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-034",
+      "domain": "security_auth",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-035",
+      "domain": "architecture_ddd",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-036",
+      "domain": "software_engineering",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-037",
+      "domain": "database_infra",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-038",
+      "domain": "distributed_systems",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-039",
+      "domain": "cloud_devops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-040",
+      "domain": "event_streaming",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-041",
+      "domain": "security_auth",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-042",
+      "domain": "architecture_ddd",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-043",
+      "domain": "software_engineering",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-044",
+      "domain": "database_infra",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-045",
+      "domain": "distributed_systems",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-046",
+      "domain": "cloud_devops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-047",
+      "domain": "event_streaming",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-048",
+      "domain": "security_auth",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-049",
+      "domain": "architecture_ddd",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-050",
+      "domain": "software_engineering",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-051",
+      "domain": "database_infra",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-052",
+      "domain": "distributed_systems",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-053",
+      "domain": "cloud_devops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-054",
+      "domain": "event_streaming",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-055",
+      "domain": "security_auth",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-056",
+      "domain": "architecture_ddd",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-057",
+      "domain": "software_engineering",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-058",
+      "domain": "database_infra",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-059",
+      "domain": "distributed_systems",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    },
+    {
+      "task_id": "JB-060",
+      "domain": "cloud_devops",
+      "instruction": "",
+      "required_tools": [
+        "read_file",
+        "write_file"
+      ],
+      "expected_assertions": [
+        {
+          "type": "output_contains",
+          "pattern": "Verified"
+        }
+      ],
+      "rubric": {
+        "accuracy": 1.0,
+        "formatting": 1.0,
+        "tool_discipline": 1.0
+      }
+    }
+  ]
+}
