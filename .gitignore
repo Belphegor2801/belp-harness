@@ -33,15 +33,10 @@ bot-tele/subscribers.json
 # Learning History & Execution Telemetry (User Prompts, Corrections, Simulation Traces)
 agy/slowtest/logs/
 slowtest/logs/
-agy/history/benchmark_runs/*.json
-agy/history/benchmark_runs/report_*.md
-!agy/history/records.jsonl
-!agy/history/user_corrections.jsonl
-!agy/history/s5_evolution_ledger.jsonl
-!agy/history/prompt_history.jsonl
-!agy/history/benchmark_runs/runs_index.jsonl
+!agy/history/*.jsonl
+!agy/history/live_runs/*.jsonl
+!*.jsonl
 
 # Local Device & Environment Configuration
-/config.json
+config.json
 *.local.json
-!agy/eval/config.json

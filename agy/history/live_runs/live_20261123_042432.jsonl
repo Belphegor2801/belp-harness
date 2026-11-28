@@ -1,0 +1,2 @@
+{"task_id": "HumanEval/0", "tier": 1, "suite": "human_eval", "passed": true, "latency_s": 11.79, "reason": "All unit assertions passed (exit 0)", "model": "gemini-3.8-flash-low"}
+{"task_id": "chess_tactics_0001", "tier": 6, "suite": "chess_tactics", "passed": false, "latency_s": 30.07, "reason": "Model call failed: Timeout after 30s", "model": "gemini-3.8-flash-low"}

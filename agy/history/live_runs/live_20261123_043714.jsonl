@@ -1,0 +1,9 @@
+{"task_id": "HumanEval/0", "tier": 1, "suite": "human_eval", "passed": true, "latency_s": 11.05, "reason": "All unit assertions passed (exit 0)", "model": "gemini-3.8-flash-low"}
+{"task_id": "HumanEval/1", "tier": 1, "suite": "human_eval", "passed": true, "latency_s": 11.65, "reason": "All unit assertions passed (exit 0)", "model": "gemini-3.8-flash-low"}
+{"task_id": "WB-EXT-001", "tier": 2, "suite": "extended_500", "passed": false, "latency_s": 22.17, "reason": "Forbidden pattern 'NaN|0.30000000000000004' detected", "model": "gemini-3.8-flash-low"}
+{"task_id": "WB-EXT-002", "tier": 2, "suite": "extended_500", "passed": true, "latency_s": 25.0, "reason": "All expected domain assertions satisfied", "model": "gemini-3.8-flash-low"}
+{"task_id": "BigCodeBench/1", "tier": 3, "suite": "bigcodebench", "passed": true, "latency_s": 11.03, "reason": "All unit assertions passed (exit 0)", "model": "gemini-3.8-flash-low"}
+{"task_id": "BigCodeBench/0", "tier": 3, "suite": "bigcodebench", "passed": false, "latency_s": 11.84, "reason": "Execution timed out (8s)", "model": "gemini-3.8-flash-low"}
+{"task_id": "astropy__astropy-12057", "tier": 4, "suite": "swe_bench", "passed": false, "latency_s": 75.08, "reason": "Model call failed: Timeout after 75s", "model": "gemini-3.8-flash-low"}
+{"task_id": "astropy__astropy-11693", "tier": 4, "suite": "swe_bench", "passed": false, "latency_s": 75.08, "reason": "Model call failed: Timeout after 75s", "model": "gemini-3.8-flash-low"}
+{"task_id": "OLYMP-2231", "tier": 5, "suite": "olympiadbench", "passed": false, "latency_s": 46.93, "reason": "Expected '\\\\frac{1}{2}', detected '1'", "model": "gemini-3.8-flash-low"}

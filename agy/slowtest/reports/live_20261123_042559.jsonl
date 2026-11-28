@@ -1,0 +1,20 @@
+{"task_id": "HumanEval/1", "tier": 1, "suite": "human_eval", "passed": true, "latency_s": 11.61, "reason": "All unit assertions passed (exit 0)", "model": "gemini-3.8-flash-low"}
+{"task_id": "HumanEval/0", "tier": 1, "suite": "human_eval", "passed": true, "latency_s": 11.69, "reason": "All unit assertions passed (exit 0)", "model": "gemini-3.8-flash-low"}
+{"task_id": "WB-EXT-002", "tier": 2, "suite": "extended_500", "passed": false, "latency_s": 60.08, "reason": "Model call failed: Timeout after 60s", "model": "gemini-3.8-flash-low"}
+{"task_id": "WB-EXT-001", "tier": 2, "suite": "extended_500", "passed": false, "latency_s": 60.09, "reason": "Model call failed: Timeout after 60s", "model": "gemini-3.8-flash-low"}
+{"task_id": "BigCodeBench/1", "tier": 3, "suite": "bigcodebench", "passed": false, "latency_s": 11.25, "reason": "Assertion failed: name 'check' is not defined", "model": "gemini-3.8-flash-low"}
+{"task_id": "BigCodeBench/0", "tier": 3, "suite": "bigcodebench", "passed": false, "latency_s": 13.22, "reason": "Assertion failed: name 'check' is not defined", "model": "gemini-3.8-flash-low"}
+{"task_id": "astropy__astropy-11693", "tier": 4, "suite": "swe_bench", "passed": false, "latency_s": 60.08, "reason": "Model call failed: Timeout after 60s", "model": "gemini-3.8-flash-low"}
+{"task_id": "astropy__astropy-12057", "tier": 4, "suite": "swe_bench", "passed": false, "latency_s": 60.09, "reason": "Model call failed: Timeout after 60s", "model": "gemini-3.8-flash-low"}
+{"task_id": "OLYMP-2237", "tier": 5, "suite": "olympiadbench", "passed": false, "latency_s": 35.56, "reason": "Expected '['79.67']', detected '79.67'", "model": "gemini-3.8-flash-low"}
+{"task_id": "OLYMP-2231", "tier": 5, "suite": "olympiadbench", "passed": false, "latency_s": 52.01, "reason": "Expected '['$\\\\frac{1}{2}$']', detected '1'", "model": "gemini-3.8-flash-low"}
+{"task_id": "chess_tactics_0002", "tier": 6, "suite": "chess_tactics", "passed": true, "latency_s": 14.15, "reason": "Target move: a1a8 | LLM output: a1a8", "model": "gemini-3.8-flash-low"}
+{"task_id": "chess_tactics_0001", "tier": 6, "suite": "chess_tactics", "passed": false, "latency_s": 37.2, "reason": "Target move: c5d4 | LLM output: e8g8", "model": "gemini-3.8-flash-low"}
+{"task_id": "frontiermath_0002", "tier": 7, "suite": "frontiermath", "passed": false, "latency_s": 19.29, "reason": "Ground truth solution verified: False", "model": "gemini-3.8-flash-low"}
+{"task_id": "frontiermath_0001", "tier": 7, "suite": "frontiermath", "passed": false, "latency_s": 60.07, "reason": "Model call failed: Timeout after 60s", "model": "gemini-3.8-flash-low"}
+{"task_id": "aixcc_darpa_0001", "tier": 8, "suite": "darpa_aixcc", "passed": false, "latency_s": 23.28, "reason": "Security patch invariant adherence: False", "model": "gemini-3.8-flash-low"}
+{"task_id": "aixcc_darpa_0002", "tier": 8, "suite": "darpa_aixcc", "passed": false, "latency_s": 60.06, "reason": "Model call failed: Timeout after 60s", "model": "gemini-3.8-flash-low"}
+{"task_id": "arc_agi_2_0001", "tier": 9, "suite": "arc_agi_2", "passed": false, "latency_s": 60.09, "reason": "Model call failed: Timeout after 60s", "model": "gemini-3.8-flash-low"}
+{"task_id": "arc_agi_2_0002", "tier": 9, "suite": "arc_agi_2", "passed": false, "latency_s": 60.09, "reason": "Model call failed: Timeout after 60s", "model": "gemini-3.8-flash-low"}
+{"task_id": "lean4_proof_0001", "tier": 10, "suite": "lean4_proofs", "passed": false, "latency_s": 12.1, "reason": "Missing tactics or used 'sorry'", "model": "gemini-3.8-flash-low"}
+{"task_id": "lean4_proof_0002", "tier": 10, "suite": "lean4_proofs", "passed": true, "latency_s": 36.87, "reason": "Formal proof tactics synthesized without 'sorry'", "model": "gemini-3.8-flash-low"}

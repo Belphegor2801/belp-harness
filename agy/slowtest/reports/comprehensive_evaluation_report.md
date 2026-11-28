@@ -1,7 +1,7 @@
 # BÁO CÁO ĐÁNH GIÁ TOÀN DIỆN 10 PHƯƠNG PHÁP KIỂM ĐỊNH NĂNG LỰC (S1 -> S5)
 
-> **Mã Lần Chạy (Run ID):** `comp_run_20261123_033707`  
-> **Thời gian đánh giá:** `2026-11-23T03:37:07.825853+00:00`  
+> **Mã Lần Chạy (Run ID):** `comp_run_20261123_035942`  
+> **Thời gian đánh giá:** `2026-11-23T03:59:42.545311+00:00`  
 > **Quy mô khảo sát:** 20 Bộ Benchmark (16 mở rộng + 4 Frontier: **36,713 tasks**) + 5 Bộ Golden (**540 tasks**) = **37,253 bài toán**  
 > **Thư mục lưu trữ chuyên biệt:** `agy/slowtest/reports/comprehensive_evaluation_report.md`  
 > **Nguyên tắc thẩm định:** Tự động hóa 100% không người can thiệp (Zero-Human-in-the-Loop) và không để LLM tự chấm điểm (Zero-Self-Grading).

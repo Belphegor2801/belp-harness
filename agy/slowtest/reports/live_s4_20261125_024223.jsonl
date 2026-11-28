@@ -1,0 +1,2 @@
+{"task_id": "HumanEval/0", "tier": 1, "suite": "human_eval", "passed": true, "latency_s": 19.0, "input_tokens": 18429, "output_tokens": 192, "total_tokens": 18621, "reason": "All unit assertions passed (exit 0)", "model": "gemini-3.8-flash-low", "scenario": "S4"}
+{"task_id": "WB-EXT-001", "tier": 2, "suite": "extended_500", "passed": false, "latency_s": 27.45, "input_tokens": 42912, "output_tokens": 959, "total_tokens": 43871, "reason": "Failed after Turn 2: Forbidden pattern 'NaN|0.30000000000000004' detected", "model": "gemini-3.8-flash-low", "scenario": "S4"}
