@@ -1,7 +1,7 @@
 # BẢNG ĐỐI CHIẾU NĂNG LỰC TOÀN BỘ 20 BỘ BENCHMARK CỰC LỚN (36,713 TASKS)
 
-> **Mã Lần Chạy (Run ID):** `run_20261123_033720`  
-> **Thời gian đánh giá:** 2026-11-23T03:37:20Z  
+> **Mã Lần Chạy (Run ID):** `run_20261123_035955`  
+> **Thời gian đánh giá:** 2026-11-23T03:59:55Z  
 > **Quy mô tập mẫu:** 20 Bộ Benchmark Toàn Cầu (**36,713 tasks**) + 5 Bộ Golden Benchmarks (**540 tasks**) = **37,253 bài toán**  
 > **Thư mục lưu trữ lịch sử:** `agy/history/benchmark_runs/`  
 > **Cơ chế đánh giá:** Khách quan, độc lập bằng code kiểm thử Python không để LLM tự chấm điểm (Zero-Self-Grading Invariant).
