@@ -722,7 +722,7 @@ def run_live_benchmarks(
         tier_start = time.time()
         tasks_to_execute = []
         for t in sample_tasks:
-            tid = t.get("task_id", "")
+            tid = t.get("task_id") or t.get("id") or t.get("instance_id") or ""
             if tid in cached_results:
                 res = cached_results[tid]
                 tier_results[tier_num].append(res)
