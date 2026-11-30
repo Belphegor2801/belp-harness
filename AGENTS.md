@@ -7,11 +7,16 @@
 ---
 
 ## 1. Think Before Coding (Zero-Guessing & Clarification Gate)
-- **Evaluate Ambiguity**: Check incoming requirements via the GSCA matrix (Goal, Scope, Constraints, Acceptance Criteria) using `python "Z:\Z, general\harness\agy\eval\evaluate_ambiguity.py"`.
+- **User Correction Reflex & Self-Improving Hook (Stage 08)**: Whenever the user corrects mistakes, redirects behavior, or complains about flaws (e.g. "sao lại làm thế", "không được...", "phải để vào...", "cấm..."):
+  1. STRICTLY MANDATORY to treat as `USER_CORRECTION` trigger immediately.
+  2. Call `read_file("agy/rules/50-self-improving-agent.md")` before replying or writing code.
+  3. Execute `python agy/eval/record_learning.py --type USER_CORRECTION` to persist to `user_corrections.jsonl` and `records.jsonl`.
+  4. Update `AGENTS_LEARNING.md` in project root with the prevention rule so it is never repeated.
+- **Evaluate Ambiguity**: Check incoming requirements via the GSCA matrix (Goal, Scope, Constraints, Acceptance Criteria) using `python agy/eval/evaluate_ambiguity.py`.
 - **Zero Guessing Invariant**: When requirements are unclear, ambiguous, or missing boundaries, the Agent is STRICTLY FORBIDDEN from guessing or making silent assumptions. STOP and ask clarifying questions via `ask_question` (or clear text) before writing any code.
 - **Said vs. Assumed Separation**: Explicitly distinguish verified requirements from technical assumptions. If assumptions introduce risk or multiple options, clarify before coding.
 - **Local Learning Ledger**: Check `AGENTS_LEARNING.md` in project root at task start to avoid repeating past mistakes.
-- **System Prompt Archival**: Every turn MUST archive active system instructions and rules with timestamp and SHA-256 hash to `agy/history/prompt_history.jsonl`.
+- **System Prompt Tracking**: Significant rule or prompt updates are tracked with timestamp and SHA-256 hash in `agy/history/prompt_history.jsonl`.
 - **High-Risk Confirmation**: Data deletion, destructive migrations, or breaking changes require explicit user confirmation prior to execution.
 
 ## 2. Simplicity First (Ponytail Discipline & YAGNI)
@@ -45,7 +50,7 @@
 | **UI Design, Components & Styling** | `agy/rules/40-ui-style.md` | UI, component, CSS, Tailwind, style, button, table, form, modal, Figma | `read_file("agy/rules/40-ui-style.md")` |
 | **Repository Topology & Clean Architecture** | `agy/rules/15-directory-structure.md` | Directory, topology, refactor layers, domain rules, presentation, infrastructure | `read_file("agy/rules/15-directory-structure.md")` |
 | **Security, Secrets & Git Management** | `agy/rules/10-security.md` | Secrets, .env, auth, PII, .gitignore, crypto credentials, git commit standards | `read_file("agy/rules/10-security.md")` |
-| **Self-Improving Agent & Harness Engine** | `agy/rules/50-self-improving-agent.md` | Harness, self-improving, learn, golden benchmark, Pareto probe, telemetry | `read_file("agy/rules/50-self-improving-agent.md")` |
+| **Self-Improving Agent & Harness Engine** | `agy/rules/50-self-improving-agent.md` | Harness, self-improving, learn, golden benchmark, Pareto probe, telemetry, đính chính, chỉnh đốn, sai rồi, cấm, không được, nhắc nhở, feedback, correction, user_correction, Stage 08 | `read_file("agy/rules/50-self-improving-agent.md")` |
 | **Procedural Skills Lifecycle** | `agy/rules/05-skill-usage.md` | Skill authoring, eval, benchmark skill, tool execution, procedural memory | `read_file("agy/rules/05-skill-usage.md")` |
 | **Extended Universal Rules & Architecture** | `agy/rules/00-general.md` | Deep workflow, dependency management, clean code principles, full invariants | `read_file("agy/rules/00-general.md")` |
 
