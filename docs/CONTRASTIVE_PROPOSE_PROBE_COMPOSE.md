@@ -3,15 +3,27 @@
 
 ---
 
-## 1. Cơ Sở Lý Thuyết & Triết Lý Thiết Kế
+## 1. Cơ Sở Lý Thuyết & Trích Dẫn Học Thuật Thực Nghiệm
 
-### 1.1. Nguồn Gốc Từ Nghiên Cứu *Belp Harness*
-Nghiên cứu của Google Cloud AI Research & Northwestern University ([arXiv:2610.14224](https://arxiv.org/pdf/2610.14224) - *"Belp Harness: Recursive Agent Harnessing for an Open World"*) chứng minh rằng:
-> **Triết lý cốt lõi:** Thay vì tốn kém tài nguyên để can thiệp trọng số mô hình (Fine-Tuning / RLHF) dễ dẫn đến quên tri thức cũ (Catastrophic Forgetting), việc **đóng băng mô hình nền (Frozen LLM)** và **tiến hóa hạ tầng thực thi xung quanh Agent (Execution Harness Evolution)** mang lại hiệu năng vượt trội, linh hoạt và an toàn hơn tại thời điểm chạy (test-time).
+### 1.1. Nền Tảng: Mở Rộng Tính Toán Tại Thời Điểm Chạy (Test-Time Compute Scaling)
+Cơ chế **Propose – Probe – Compose** được xây dựng trực tiếp trên các phát hiện học thuật đột phá trong giai đoạn 2023–2024 về tối ưu hóa tính toán khi suy luận (Inference-Time Search):
 
-### 1.2. Thách Thức "Không Có Ground-Truth Ở Test-Time"
-Trong môi trường thế giới mở (Open-World), tác vụ mà Agent đối mặt là hoàn toàn mới, không có sẵn đáp án mẫu (Ground-Truth Verifiers) hay hàm thưởng định trước.  
-**Giải pháp đột phá:** Thay vì thử 1 cách rồi hy vọng nó đúng (Single-stream guessing), hệ thống sinh ra nhiều biến thể đối trọng (**Propose**) $\rightarrow$ chạy thử song song trong sandbox (**Probe**) $\rightarrow$ phân tích đối chiếu sự khác biệt hành vi giữa các nhánh (**Compose**) để tìm ra lời giải tối ưu hoặc lai ghép thành công.
+1. **Snell et al. (Google DeepMind & UC Berkeley, 2024)**:  
+   *"Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters"*, [arXiv:2408.03314](https://arxiv.org/abs/2408.03314).  
+   > *Luận điểm cốt lõi:* Phân bổ năng lực tính toán linh hoạt tại thời điểm suy luận thông qua cơ chế tìm kiếm có kiểm định (search against verifiers) và sinh nhiều giả thuyết song song đạt hiệu quả vượt trội gấp nhiều lần so với việc tăng kích thước trọng số pre-training hoặc fine-tuning mô hình.
+
+2. **Brown et al. (2024)**:  
+   *"Large Language Monkeys: Scaling Inference Compute with Repeated Sampling"*, [arXiv:2407.21787](https://arxiv.org/abs/2407.21787).  
+   > *Luận điểm cốt lõi:* Việc lấy mẫu lặp lại (repeated parallel sampling) qua nhiều biến thể đối trọng, kết hợp với bộ lọc kiểm chứng tất định (verifier filter), giúp mở rộng tỷ lệ bao phủ (coverage expansion) trên SWE-bench và các tác vụ lập trình thực tế từ 15% lên trên 50%.
+
+3. **Gao, Schulman, & Hilton (OpenAI, ICML 2023)**:  
+   *"Scaling Laws for Reward Model Overoptimization"*, [arXiv:2210.10760](https://arxiv.org/abs/2210.10760).  
+   > *Luận điểm cốt lõi:* Hiện tượng Reward Hacking (Định luật Goodhart) xuất hiện phổ biến khi LLM tự chấm điểm cho mình. Do đó, pha **Probe** và **Compose** bắt buộc phải sử dụng các chốt chặn kiểm thử tất định bằng mã thực thi (Exit code 0, AST syntax check) thay vì dựa vào LLM self-grading.
+
+### 1.2. Thách Thức "Không Có Ground-Truth Ở Test-Time" & Giải Pháp Tương Phản
+Trong môi trường thế giới mở (Open-World), tác vụ mà Agent đối mặt là các bài toán mới, không có sẵn ground-truth verifiers từ trước:
+- **Nguyên lý Đóng Băng Trọng Số (Frozen Model Weights):** Không fine-tune mô hình nền để tránh suy thoái năng lực tổng quát (Catastrophic Forgetting).
+- **Động cơ đối trọng đa nhánh (Contrastive Hypothesis Probing):** Thay vì thử 1 cách ngẫu nhiên rồi hy vọng đúng (single-stream trial-and-error), hệ thống sinh 2–3 biến thể thuộc các trục trực giao (**Propose: Semantic vs. Procedural vs. Structural**) $\rightarrow$ chạy thử song song trong sandbox biệt lập `workspace="branch"` (**Probe**) $\rightarrow$ phân tích chênh lệch quỹ đạo và lai ghép thành phần ưu tú nhất (**Compose: Hybrid Synthesis**).
 
 ---
 
@@ -81,7 +93,7 @@ Nếu mở rộng lên 3 biến thể, **Biến thể thứ 3 bắt buộc phả
 2. **Định Luật Đơn Biến (Single-Variable Mutation):**  
    Mỗi biến thể chỉ được phép can thiệp vào duy nhất 1 thành phần để khâu Compose có thể bóc tách công trạng (Credit Assignment).
 3. **Định Luật Tiền Kiểm An Toàn (Pre-Probe AST Gate):**  
-   Mọi script hoặc mã nguồn sinh ra trong các biến thể phải vượt qua [`ast_safety_guard.py`](file:///Z:/Z,%20general/harness/agy/eval/ast_safety_guard.py) (0 vi phạm) trước khi được cấp quyền thực thi trong bước Probe.
+   Mọi script hoặc mã nguồn sinh ra trong các biến thể phải vượt qua [`ast_safety_guard.py`](../agy/eval/ast_safety_guard.py) (0 vi phạm) trước khi được cấp quyền thực thi trong bước Probe.
 
 ---
 
@@ -160,7 +172,7 @@ Khi không có biến thể đơn lẻ nào hoàn hảo toàn diện, khâu Comp
 
 ## 8. Kịch Bản Minh Họa Thực Tế (End-to-End Walkthrough)
 
-**Bài toán:** Agent xử lý dữ liệu tiền tệ nhưng tự ý dùng `number` float và làm tròn ngầm thay vì dùng `Decimal` theo [30-data-storage-consistency.md](file:///Z:/Z,%20general/harness/agy/rules/30-data-storage-consistency.md).
+**Bài toán:** Agent xử lý dữ liệu tiền tệ nhưng tự ý dùng `number` float và làm tròn ngầm thay vì dùng `Decimal` theo [30-data-storage-consistency.md](../agy/rules/30-data-storage-consistency.md).
 
 1. **Trigger:** Agent fix bug thất bại 2 lần liên tiếp $\rightarrow$ Kích hoạt chu trình Propose-Probe-Compose ($K=3$).
 2. **Propose ($K=3$):**

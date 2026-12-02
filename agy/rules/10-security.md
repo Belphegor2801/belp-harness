@@ -24,7 +24,7 @@
 - Never weaken `.gitignore` or use `git add -f` on ignored files.
 
 ## Enforcement & Verification Mechanism
-- **Automated AST & Secret Scan**: Source code and commits are scanned via `harness check` (or shared harness `python "Z:\Z, general\harness\agy\eval\ast_safety_guard.py"`) before completion.
+- **Automated AST & Secret Scan**: Source code and commits are scanned via `harness check` (or shared harness `python agy/eval/ast_safety_guard.py`) before completion.
 - **Zero Leak Gate**: Detection of unmasked private keys, raw API tokens, or hardcoded passwords triggers immediate exit code 1 and blocks task completion.
 - **Git Hook & Pre-Push Check**: Verified via `git status` and `git diff` prior to remote synchronization; force-push is rejected with exit code 1.
 

@@ -15,7 +15,7 @@
 - **Always Active by Default**: `ponytail` (minimalist coding discipline) and `ponytail-review` (pre-completion code review) are MANDATORY DEFAULT SKILLS on every task. The Agent MUST invoke and apply them automatically on all coding actions without requiring explicit user prompt triggers.
 
 ## Enforcement & Verification Mechanism
-- **Verification Command**: Every active skill must pass automated static verification via shared harness `python "Z:\Z, general\harness\agy\eval\skill_evaluator.py" --all` (minimum score >= 80.0, zero hard knockout violations).
+- **Verification Command**: Every active skill must pass automated static verification via shared harness `python agy/eval/skill_evaluator.py --all` (minimum score >= 80.0, zero hard knockout violations).
 - **Zero-Hallucination Gate**: Agent invocations referencing non-existent skills are blocked by AST and runtime dispatcher with exit code 1.
 - **Companion Evaluation**: Each skill must maintain valid benchmark test cases in `<skill>/evals/evals.json`.
 - **Quality Gate & Assertions**: Companion unit test assertions in `tests/unit/` verify skill runtime constraints.

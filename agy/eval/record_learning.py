@@ -14,7 +14,8 @@ import datetime
 import argparse
 from typing import Dict, Any, List, Optional
 
-HISTORY_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "history"))
+DEFAULT_HISTORY_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "history"))
+HISTORY_DIR = DEFAULT_HISTORY_DIR
 RECORDS_FILE = os.path.join(HISTORY_DIR, "records.jsonl")
 CORRECTIONS_FILE = os.path.join(HISTORY_DIR, "user_corrections.jsonl")
 README_FILE = os.path.join(HISTORY_DIR, "README.md")
@@ -169,6 +170,7 @@ def main():
     parser.add_argument("--tokens", type=int, default=None, help="Explicit token count (optional, default auto-detected)")
     parser.add_argument("--window", type=int, default=4, help="Step window to measure tokens (default: 4)")
     parser.add_argument("--pipeline-trace", type=str, default="", help="JSON string or file path containing full 7-stage pipeline trace")
+    parser.add_argument("--history-dir", type=str, default=None, help="Explicit path to agy/history directory")
     parser.add_argument("--json", action="store_true", help="Output raw JSON")
 
     args = parser.parse_args()
@@ -199,7 +201,8 @@ def main():
         status=args.status,
         manual_tokens=args.tokens,
         window_steps=args.window,
-        pipeline_trace=trace_data
+        pipeline_trace=trace_data,
+        history_dir=args.history_dir
     )
 
     if args.json:
@@ -211,7 +214,8 @@ def main():
         print(f"• Tiêu đề: {record['title']}")
         print(f"• Quy tắc phòng ngừa: {record['prevention_rule']}")
         print(f"• Token tiêu tốn tự học: {record['token_metrics']['learning_tokens']:,} tokens ({record['token_metrics']['percentage_of_task']})")
-        print(f"• File đã lưu: {RECORDS_FILE}\n")
+        saved_dir = args.history_dir or DEFAULT_HISTORY_DIR
+        print(f"• File đã lưu: {os.path.join(saved_dir, 'records.jsonl')}\n")
 
 if __name__ == "__main__":
     main()

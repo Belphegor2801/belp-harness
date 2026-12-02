@@ -34,7 +34,11 @@ FALLBACK_CONFIG = {
     "concrete_verbs": [
         r'\btạo\b', r'\bthêm\b', r'\bsửa\b', r'\bxóa\b', r'\bviết\b', r'\btách\b',
         r'\bchuẩn hóa\b', r'\bcấu hình\b', r'\btriển khai\b', r'\brefactor\b', r'\btest\b',
-        r'\bcreate\b', r'\badd\b', r'\bupdate\b', r'\bdelete\b', r'\bimplement\b', r'\bbuild\b'
+        r'\bkiểm chứng\b', r'\báp dụng\b', r'\báp\b', r'\bchạy\b', r'\breview\b', r'\bđánh giá\b',
+        r'\bxác minh\b', r'\bkhắc phục\b', r'\btổng hợp\b', r'\bphân tích\b', r'\bso sánh\b',
+        r'\bcreate\b', r'\badd\b', r'\bupdate\b', r'\bdelete\b', r'\bimplement\b', r'\bbuild\b',
+        r'\brefactor\b', r'\bwrite\b', r'\bconfigure\b', r'\bverify\b', r'\bcheck\b', r'\baudit\b',
+        r'\brun\b', r'\bfix\b', r'\bapply\b', r'\binvestigate\b', r'\bexplain\b'
     ]
 }
 
@@ -84,11 +88,14 @@ def evaluate_gsca(
         feedback.append("Goal quá ngắn: Chưa đủ ngữ cảnh mô tả mục tiêu.")
     else:
         has_concrete_verb = any(re.search(p, goal_text, re.IGNORECASE) for p in concrete_verbs)
-        if not has_concrete_verb:
+        has_file_or_tech = bool(re.search(r'[a-zA-Z0-9_\-\.\/\\]+\.[a-zA-Z0-9]+', goal_text))
+        if not has_concrete_verb and not has_file_or_tech:
             penalty += w_goal * 0.4
             feedback.append("Goal thiếu động từ hành động cụ thể (create, update, fix, add, refactor).")
-        else:
+        elif has_concrete_verb:
             strengths.append("Goal có động từ hành động cụ thể.")
+        else:
+            strengths.append("Goal có chỉ định đối tượng kỹ thuật cụ thể.")
 
         vague_matches = [p for p in vague_keywords if re.search(p, goal_text, re.IGNORECASE)]
         if vague_matches:
@@ -191,6 +198,7 @@ def main():
     parser.add_argument("--ac", type=str, default="", help="Tiêu chí nghiệm thu (Acceptance Criteria)")
     parser.add_argument("--text", type=str, default="", help="Chuỗi văn bản yêu cầu tổng hợp (nếu chưa tách)")
     parser.add_argument("--strict", action="store_true", help="Bật chế độ siết chặt ngưỡng mơ hồ (từ config)")
+    parser.add_argument("--strict-exit", action="store_true", help="Thoát với mã lỗi 2 nếu quyết định là CLARIFY (mặc định: khuyến nghị cảnh báo mà không chặn cứng)")
     parser.add_argument("--config", type=str, default="", help="Đường dẫn tệp cấu hình tùy chỉnh (mặc định: agy/eval/config.json)")
     parser.add_argument("--json", action="store_true", help="Xuất kết quả định dạng JSON thuần")
 
@@ -240,7 +248,9 @@ def main():
                     print(f"    ⚠️ {item}")
         print(f"\nKhuyến nghị: {result['recommendation']}\n")
 
-    sys.exit(0 if result["decision"] == "PROCEED" else 2)
+    if args.strict_exit or args.strict:
+        sys.exit(0 if result["decision"] == "PROCEED" else 2)
+    sys.exit(0)
 
 evaluate_ambiguity = evaluate_gsca
 

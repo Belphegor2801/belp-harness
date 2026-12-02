@@ -179,3 +179,25 @@ Kiến trúc Song Luồng (Dual-Loop) giải quyết trọn vẹn sự đánh đ
 * **Nếu chỉ có Vòng Lặp Nhanh**: Agent chạy nhanh nhưng "học vẹt", hay quên, dễ mắc lại sai lầm cũ khi đổi phiên hội thoại (Domain Amnesia).
 * **Nếu chỉ có Vòng Lặp Chậm**: Hệ thống quá nặng nề, tốn kém token và độ trễ quá lớn để phục vụ người dùng tương tác trực tiếp.
 * **Sự kết hợp Song Luồng**: Vòng Lặp Nhanh đảm bảo **tốc độ phản hồi và sự tinh gọn tức thì**, trong khi Vòng Lặp Chậm đảm bảo **sự hoàn thiện vững chắc, miễn nhiễm hồi quy và tự tiến hóa không giới hạn**.
+
+---
+
+## 6. Nền Tảng Lý Thuyết & Danh Mục Bài Báo Trích Dẫn (Theoretical Foundations & Citations)
+
+Kiến trúc Song Luồng trong Belp Harness được thiết kế dựa trên các công trình lý thuyết điều khiển học (Cybernetics) và trí tuệ nhân tạo tác tử (Language Agent Architecture):
+
+1. **Daniel Kahneman (2011)**:  
+   *"Thinking, Fast and Slow"*, Farrar, Straus and Giroux.  
+   *Nguyên lý:* Phân tách hệ thống tư duy thành **Hệ thống 1** (nhanh, tự động, theo thói quen/rules sẵn có) và **Hệ thống 2** (chậm, đòi hỏi nỗ lực tính toán, suy ngẫm có chủ đích và phân tích đa biến thể).
+2. **Chris Argyris & Donald Schön (1978)**:  
+   *"Organizational Learning: A Theory of Action Perspective"*, Addison-Wesley.  
+   *Nguyên lý:* **Single-Loop Learning** (sửa lỗi hành động tức thời để đạt mục tiêu trong khuôn khổ luật định) đối trọng với **Double-Loop Learning** (thay đổi chính các giả định ngầm, chuẩn mực và quy tắc nền tảng của hệ thống).
+3. **Shinn et al. (NeurIPS 2023)**:  
+   *"Reflexion: Language Agents with Verbal Reinforcement Learning"*, [arXiv:2303.11366](https://arxiv.org/abs/2303.11366).  
+   *Nguyên lý:* Sử dụng phản tư bằng lời (verbal self-reflection) từ thất bại của Vòng lặp Nhanh làm tín hiệu đầu vào cho Vòng lặp Chậm cập nhật bộ nhớ dài hạn mà không cần fine-tune trọng số mô hình.
+4. **Kumar et al. (Google DeepMind, 2024)**:  
+   *"Training Language Models to Self-Correct via Reinforcement Learning (SCoRe)"*, [arXiv:2409.12917](https://arxiv.org/abs/2409.12917).  
+   *Nguyên lý:* Cơ chế tự sửa sai nhiều tầng (multi-turn self-correction) đòi hỏi sự kết hợp chặt chẽ giữa bộ sinh giả thuyết và bộ thẩm định khách quan để tránh rơi vào bẫy suy thoái (degradation collapse).
+5. **Wang et al. (NeurIPS 2023)**:  
+   *"Voyager: An Open-Ended Embodied Agent with Large Language Models"*, [arXiv:2305.16291](https://arxiv.org/abs/2305.16291).  
+   *Nguyên lý:* Chu trình học tập liên tục suốt đời (lifelong learning loop) thông qua việc kết tinh kỹ năng thành mã nguồn kiểm thử được và tái sử dụng cho các tác vụ tương lai.

@@ -8,14 +8,14 @@
 
 - **Scaffolding Evolution over Model Fine-Tuning**: All self-improvement occurs within executable procedural knowledge (`agy/skills/`), repository rules (`agy/rules/`), and historical learnings (`agy/history/`). Model weights remain frozen, guaranteeing zero catastrophic forgetting, explainability, and safety.
 - **User Correction Reflex Invariant (Stage 08 Reflex)**: Whenever the user issues a correction, reprimand, or redirection (e.g., complaining about wrong folder, repeated mistakes, or suboptimal behavior), the agent MUST NOT treat it as a routine task. The agent MUST treat it as a top-priority `USER_CORRECTION` trigger:
-  1. Record the lesson in `agy/history/user_corrections.jsonl` and `agy/history/records.jsonl` via `python agy/eval/record_learning.py`.
+  1. Record the lesson in central `agy/history/user_corrections.jsonl` and `agy/history/records.jsonl` via `python "Z:\Z, general\harness\agy\eval\record_learning.py"`.
   2. Append the prevention rule to `AGENTS_LEARNING.md` in the workspace root.
-  3. Crystallize any durable constraint into a physical rule file (`agy/rules/` or `docs/domain/rules/`).
+  3. Crystallize any durable constraint into a physical rule file (`Z:/Z, general/harness/agy/rules/` or `docs/domain/rules/`).
 - **Native Antigravity Harness**: Directly leverage Antigravity native primitives (`rules/`, `skills/`, `workflows/`, `run_workflow`, `ask_question`, `invoke_subagent`, `workspace="branch"`) without external wrapper bloat.
 - **Anti-Reward-Hacking Invariant**: LLMs must never act as unconstrained judges of their own code ("LLM-as-a-judge"). All promotions, regressions, and quality gates are arbitrated strictly by deterministic Python tools via exit codes and static AST scans.
-- **Single Source of Truth for Harness**: All deterministic evaluators (`agy/eval/*.py`), universal procedural skills (`agy/skills/`), and rule definitions (`agy/rules/`) are centrally maintained in the shared harness root. All managed projects across the environment execute shared harness evaluators directly from this central repository and synchronize their compiled rules from it without creating duplicate local eval copies.
+- **Single Source of Truth for Harness**: All deterministic evaluators (`agy/eval/*.py`), universal procedural skills (`agy/skills/`), and rule definitions (`agy/rules/`) are centrally maintained in the shared harness root (`Z:\Z, general\harness`). All managed projects across the environment execute shared harness evaluators directly from this central repository and synchronize their compiled rules from it without creating duplicate local eval copies.
 - **Zero-Guessing & Clarification Invariant**: Unclear or ambiguous tasks ($S_{\text{ambiguity}} > 0.55/0.35$ via `evaluate_ambiguity.py`) MUST NOT proceed into SDLC or Self-Improving loops. The agent MUST halt and clarify intent via `ask_question`.
-- **Zero Regression Gate**: Every newly synthesized or updated skill, rule, or tool must pass 100% of the 7 Golden Regression Benchmarks before promotion into the active harness.
+- **Zero Regression Gate**: Every newly synthesized or updated skill, rule, or tool must pass 100% of the 10 Golden Regression Benchmarks before promotion into the active harness.
 
 ---
 
@@ -51,16 +51,16 @@ $$S_{\text{skill}} = 0.25 M_1 + 0.30 M_2 + 0.15 M_3 + 0.15 M_4 + 0.15 M_5$$
 ### 2.2. Promotion & Progression Gates
 - **New Skill Addition Gate**:
   - $M_1 == 100.0$ (Hard Knockout Gate).
-  - Composite score $S_{\text{skill}} \ge 80.0 / 100$.
-  - All 5 pillars meet or exceed their respective floor scores ($M_1=100, M_2\ge 80, M_3\ge 75, M_4\ge 70, M_5\ge 85$).
+  - Composite score $S_{\text{skill}} \ge 92.0 / 100$.
+  - All 5 pillars meet or exceed their respective floor scores ($M_1=100, M_2\ge 95, M_3\ge 75, M_4\ge 85, M_5\ge 95$).
   - Baseline scorecard snapshot persisted to `evals/evals.json`.
 - **Skill Upgrade Progression Gate (Strict Pareto Improvement)**:
   - $S_{\text{new}} \ge \min(100.0, S_{\text{old}} + 1.5)$ (must demonstrate $\ge +1.5$ score gain to filter random noise).
   - $M_{2, \text{new}} \ge M_{2, \text{old}}$ (strictly zero regression in functional correctness).
   - $M_{1, \text{new}} = 100.0$ (absolute security preservation).
 - **New Semantic Rule Promotion Gate (Strict Anti-Vagueness)**:
-  - Must pass automated verification via shared harness `python agy/eval/rule_evaluator.py --file <rule_path>`.
-  - Composite score $S_{\text{rule}} \ge 85.0 / 100$ and zero hard knockout violations.
+  - Must pass automated verification via shared harness `python "Z:\Z, general\harness\agy\eval\rule_evaluator.py" --file <rule_path>`.
+  - Composite score $S_{\text{rule}} \ge 95.0 / 100$ and zero hard knockout violations.
   - STRICTLY ZERO VAGUE WORDS: Prohibits subjective words ("optimal", "as good as possible", "generally", "reasonable", "up to you", "maybe", "fast").
   - Mandatory technical enforcement mechanism (must specify verification command, unit test, or database constraint).
   - Scope disambiguation: Must be categorized into Global vs Local according to `SIGNAL_CLASSIFICATION.md`.
@@ -127,9 +127,9 @@ flowchart TD
 
 ---
 
-## 4. The 9 Golden Regression Benchmarks (Zero-Regression Gate)
+## 4. The 10 Golden Regression Benchmarks (Zero-Regression Gate)
 
-Before any skill, rule, or scaffolding change is promoted, the agent must execute shared harness `python agy/eval/regression_benchmarks.py` and confirm **10/10 benchmarks pass**:
+Before any skill, rule, or scaffolding change is promoted, the agent must execute shared harness `python "Z:\Z, general\harness\agy\eval\regression_benchmarks.py"` and confirm **10/10 benchmarks pass**:
 1. `bench_01_bundle_integrity`: Verifies `bundle.js` and `AGENTS.md` compilation.
 2. `bench_02_ast_safety_clean`: Static AST check across all rules and scripts (0 dangerous calls, 0 suppress directives).
 3. `bench_03_ambiguity_evaluator`: Deterministic GSCA intent matrix scoring.
@@ -146,7 +146,7 @@ Before any skill, rule, or scaffolding change is promoted, the agent must execut
 ## 5. Strict Semantic Rule Promotion Standards (`rule_evaluator.py`)
 
 To strictly forbid loose, ambiguous, or unverifiable rules from entering Semantic Memory, all rules must satisfy:
-- **Score Floor Gate**: $S_{\text{rule}} \ge 95.0/100$ evaluated by shared harness `python agy/eval/rule_evaluator.py`.
+- **Score Floor Gate**: $S_{\text{rule}} \ge 95.0/100$ evaluated by shared harness `python "Z:\Z, general\harness\agy\eval\rule_evaluator.py"`.
 - **Zero Vague Language**: Prohibits vague modifiers ("optimal", "as good as possible", "generally", "reasonable", "up to you", "maybe", "fast", "etc."). Mandatory imperative directives (`MANDATORY`, `FORBIDDEN`, `MUST`, `MUST NOT`, `STRICTLY`).
 - **Mandatory Enforcement Mechanism**: Every rule must explicitly specify its verification mechanism (e.g. CLI verify command, unit test, regex assertion, database constraint). Rules without an automated check are rejected.
 - **Scope Disambiguation**: Must declare clear boundary (Global vs Local, Layer) adhering to `SIGNAL_CLASSIFICATION.md`.
@@ -182,7 +182,7 @@ To strictly forbid loose, ambiguous, or unverifiable rules from entering Semanti
 
 ## 8. Enforcement & Verification Mechanism
 
-- **Zero-Regression Gate 10/10**: Mandatory regression test pass across all 10 Golden Benchmarks via shared harness `python agy/eval/regression_benchmarks.py` with exit code 0.
+- **Zero-Regression Gate 10/10**: Mandatory regression test pass across all 10 Golden Benchmarks via shared harness `python "Z:\Z, general\harness\agy\eval\regression_benchmarks.py"` with exit code 0.
 - **Evaluator Quality Gate**: All candidate skills and rules must pass `skill_evaluator.py` (score >= 92.0) and `rule_evaluator.py` (score >= 95.0, zero vague words).
-- **Integrity Check**: File integrity and Merkle root asserted via shared harness `python agy/eval/baseline_integrity_guard.py` before milestone commit.
+- **Integrity Check**: File integrity and Merkle root asserted via shared harness `python "Z:\Z, general\harness\agy\eval\baseline_integrity_guard.py"` before milestone commit.
 - **Unit Test Invariant Assertions**: Business invariants locked with unit test assertions in `tests/unit/`.

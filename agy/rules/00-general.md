@@ -28,7 +28,7 @@
 - When a command fails or produces errors, report faithfully with terminal outputs. Never hide errors or report completion without verification.
 
 ## Clarification Gate & Zero-Guessing Invariant
-- **MANDATORY AMBIGUITY EVALUATION**: Every incoming user prompt and instruction MUST be evaluated for clarity through the GSCA matrix (Goal, Scope, Constraints, Acceptance Criteria) using shared evaluator `evaluate_ambiguity.py` located centrally in `Z:\Z, general\harness\agy\eval\evaluate_ambiguity.py`.
+- **MANDATORY AMBIGUITY EVALUATION**: Every incoming user prompt and instruction MUST be evaluated for clarity through the GSCA matrix (Goal, Scope, Constraints, Acceptance Criteria) using shared evaluator `evaluate_ambiguity.py` located in `agy/eval/evaluate_ambiguity.py`.
 - **ZERO GUESSING INVARIANT**: When requirements are unclear, ambiguous, missing specifications, or lack defined boundaries, the Agent is STRICTLY FORBIDDEN from guessing user intent or making unverified assumptions.
 - **MANDATORY CLARIFICATION PROTOCOL**: If ambiguity score exceeds threshold (> 0.55 in standard mode or > 0.35 in strict mode), the Agent MUST halt execution immediately and invoke the `ask_question` tool (or ask directly in clear text) to clarify goals, scope, and constraints before proceeding.
 - **IRREVERSIBLE AND HIGH-RISK OPERATIONS**: Any action involving data deletion, destructive migrations, or breaking changes MUST request explicit user confirmation prior to execution.
@@ -53,9 +53,9 @@
 
 ## Enforcement & Verification Mechanism
 - **Verification Gate**: Execute the project's actual verification commands (`npm run build`, `npm run lint`, `pytest`) and read terminal outputs before declaring done or tests passed (exit code 0 mandatory).
-- **Ambiguity Evaluation Gate**: Execute `evaluate_ambiguity.py` directly from shared harness `python "Z:\Z, general\harness\agy\eval\evaluate_ambiguity.py"` to assert that incoming user intent satisfies deterministic GSCA thresholds before execution.
-- **System Prompt Audit Gate**: System prompt snapshots and active rule compliance are verified by shared harness audit validator `python "Z:\Z, general\harness\agy\eval\prompt_auditor.py"` asserting that 100% of recorded execution steps trace back to a valid, archived system prompt version.
+- **Ambiguity Evaluation Gate**: Execute `evaluate_ambiguity.py` directly from shared harness `python agy/eval/evaluate_ambiguity.py` to assert that incoming user intent satisfies deterministic GSCA thresholds before execution.
+- **System Prompt Audit Gate**: System prompt snapshots and active rule compliance are verified by shared harness audit validator `python agy/eval/prompt_auditor.py` asserting that 100% of recorded execution steps trace back to a valid, archived system prompt version.
 - **Ponytail & Quality Review Gate**: Every coding change must follow the smallest viable diff and undergo pre-completion review verifying correctness and edge-case safety.
-- **AST Safety Guard**: Strict check blocking forbidden suppress directives and unsafe modules via shared harness `python "Z:\Z, general\harness\agy\eval\ast_safety_guard.py"` with exit code 1 on violation.
-- **Rule & Architecture Enforcement**: All rules evaluated and verified by shared harness `python "Z:\Z, general\harness\agy\eval\rule_evaluator.py"` requiring composite score >= 95.0.
+- **AST Safety Guard**: Strict check blocking forbidden suppress directives and unsafe modules via shared harness `python agy/eval/ast_safety_guard.py` with exit code 1 on violation.
+- **Rule & Architecture Enforcement**: All rules evaluated and verified by shared harness `python agy/eval/rule_evaluator.py` requiring composite score >= 95.0.
 - **Regression Assertion Tests**: Write and execute unit test reproduction suites asserting invariant constraints before merging.

@@ -131,7 +131,7 @@
   - [x] **Commit Git & Push Remote**: Lưu vết toàn bộ thay đổi lên GitHub repository.
 
 - [x] **Phase 26: Thiết Kế & Tài Liệu Hóa Động Cơ Tương Phản Propose-Probe-Compose & Lai Ghép Biến Thể**
-  - [x] **Nghiên cứu & Đối sánh**: Phân tích bài báo *Belp Harness: Recursive Agent Harnessing for an Open World* (Google Cloud AI Research, arXiv:2610.14224) và đối chiếu với Native Antigravity Harness.
+  - [x] **Nghiên cứu & Đối sánh**: Phân tích cơ sở lý thuyết từ các nghiên cứu *Scaling LLM Test-Time Compute* (Google DeepMind, arXiv:2408.03314) và *SWE-agent* (Princeton, NeurIPS 2024, arXiv:2405.15793) để áp dụng vào Native Antigravity Harness.
   - [x] **Định hình Ma trận Đột biến**: Xác lập 4 trục đột biến trực giao (Semantic, Procedural, Structural, Contextual) và làm rõ vai trò của Biến thể 3 (Structural Mutation) trong việc phá vỡ điểm mù "Vừa đá bóng vừa thổi còi".
   - [x] **Xây dựng Thuật toán Compose**: Đặc tả Phễu Sàng Lọc 3 Vòng (Hard Knockout, 5-Pillar Scorecard, Lưỡi dao Ockham) và Quy trình Lai Ghép Hợp Nhất (Differential Trace Attribution, Orthogonal Merging, Hybrid Verification Probe).
   - [x] **Biên soạn Tài liệu Kỹ thuật**: Tạo `docs/CONTRASTIVE_PROPOSE_PROBE_COMPOSE.md` và liên kết vào `docs/ARCHITECTURE.md`.

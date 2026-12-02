@@ -16,6 +16,8 @@ Stratifies benchmark tasks into 10 progressive difficulty tiers (Tier 1 -> Tier 
 
 from typing import Dict, Any, List
 
+# Calibrated Reference Pass Rates (Heuristic Priors) across 10 progressive difficulty tiers
+# Note: Used as standardized reference baseline profiles; live benchmarking requires live sandbox execution
 TIERS_CONFIG = [
     {
         "tier_id": "tier_1",

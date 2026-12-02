@@ -158,7 +158,7 @@ def cmd_slowtest(args):
     return 0 if res.get("status") == "COMPLETED" else 1
 
 def cmd_sync_history(args):
-    """Harvest and aggregate user corrections and records from all projects across Z:\\ into central harness."""
+    """Harvest and aggregate user corrections and records from all projects across workspace into central harness."""
     from agy.dashboard.harvester import harvest_all_history
     rep = harvest_all_history(dry_run=args.dry_run)
     print("\n=== BÁO CÁO THU GOM LỊCH SỬ ĐA DỰ ÁN (HARNESS HARVESTER) ===")
@@ -204,7 +204,7 @@ def cmd_audit_prompt(args):
         if args.json:
             print(json.dumps(rep, indent=2, ensure_ascii=False))
         else:
-            print("\n=== BÁO CÁO HẬU KIỂM SYSTEM PROMPT TOÀN BỘ DỰ ÁN LOCAL (Z:\\) ===")
+            print("\n=== BÁO CÁO HẬU KIỂM SYSTEM PROMPT CÁC DỰ ÁN LOCAL ===")
             print(f"• Trạng thái: {'✅ TẤT CẢ DỰ ÁN HỢP LỆ (PASS)' if rep['all_passed'] else '🛑 PHÁT HIỆN DỰ ÁN VI PHẠM (FAIL)'}")
             print(f"• Tổng số dự án quét: {rep['total_projects_audited']}")
             print(f"• Số dự án hợp lệ: {rep['valid_projects_count']}/{rep['total_projects_audited']}\n")
@@ -348,13 +348,13 @@ def main():
     p_dash.add_argument("--build-only", action="store_true", help="Generate docs/dashboard/index.html and exit")
 
     # sync-history / harvest
-    p_sync = subparsers.add_parser("sync-history", aliases=["harvest"], help="Harvest user corrections and records from all projects in Z:\\")
+    p_sync = subparsers.add_parser("sync-history", aliases=["harvest"], help="Harvest user corrections and records from all projects in workspace")
     p_sync.add_argument("--dry-run", action="store_true", help="Scan only without writing")
 
     # audit-prompt / prompt-audit
     p_audit_p = subparsers.add_parser("audit-prompt", aliases=["prompt-audit"], help="Audit archived system prompts compliance")
     p_audit_p.add_argument("--project", type=str, default="", help="Audit specific project directory")
-    p_audit_p.add_argument("--all", action="store_true", help="Audit all local projects across Z:\\")
+    p_audit_p.add_argument("--all", action="store_true", help="Audit all local projects in workspace")
     p_audit_p.add_argument("--json", action="store_true", help="Output in JSON format")
 
     # set-root
