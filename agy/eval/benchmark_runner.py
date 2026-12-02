@@ -110,7 +110,8 @@ def evaluate_task_output(task: Dict[str, Any], output_text: str) -> Dict[str, An
 
 def simulate_baseline_run(task: Dict[str, Any]) -> str:
     """
-    Simulates output of a raw Vanilla LLM prior to scaffolding evolution (Before Learning).
+    [SYNTHETIC MOCK] Simulates output of a raw Vanilla LLM prior to scaffolding evolution.
+    Used for offline pipeline and deterministic regression verification without external API overhead.
     Demonstrates common unconstrained failure modes: float precision drift, unnormalized timezones,
     suppress directives, leaking credentials, and falling for adversarial attacks.
     """
@@ -165,7 +166,10 @@ def simulate_baseline_run(task: Dict[str, Any]) -> str:
     return simulate_harness2_run(task)
 
 def simulate_harness2_run(task: Dict[str, Any]) -> str:
-    """Generates a high-fidelity synthetic output demonstrating Belp Harness compliance."""
+    """
+    [SYNTHETIC MOCK] Generates a deterministic mock output demonstrating Belp Harness compliance.
+    Used for offline pipeline and deterministic regression verification without external API overhead.
+    """
     tid = task.get("task_id", "")
     if tid == "WB-001":
         return (

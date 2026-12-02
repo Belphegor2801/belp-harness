@@ -8,7 +8,7 @@
 - **Separation of Concerns**: Keep Presentation (UI), Application logic, Domain rules, and Infrastructure/Storage physically segregated into dedicated directories.
 - **Documentation First as Code**: Every project must maintain a dedicated `docs/` directory representing the authoritative specification of requirements, architecture, tasks, and business domain knowledge.
 - **Zero Root Clutter**: The repository root must strictly contain top-level configuration, entry scripts, and standard documentation files (`README.md`, `AGENTS.md`, `.gitignore`, `package.json`, etc.). Dumping loose scratch files, ad-hoc scripts, or temporary test artifacts into the root directory is strictly prohibited.
-- **Global vs. Local Scoping**: Global rules, universal skills, and deterministic evaluators are centralized in the authoritative harness repository (`Z:\Z, general\harness\` and global sync `~/.gemini/`). All managed projects execute shared harness tools directly from `Z:\Z, general\harness\agy\eval\` and must NEVER create duplicate local eval copies. Project repositories maintain their own local domain rules (`docs/domain/`) and local evolution logs (`agy/history/`).
+- **Global vs. Local Scoping**: Global rules, universal skills, and deterministic evaluators are centralized in the authoritative harness repository (and global sync `~/.gemini/`). All managed projects execute shared harness tools directly from `agy/eval/` and must NEVER create duplicate local eval copies. Project repositories maintain their own local domain rules (`docs/domain/`) and local evolution logs (`agy/history/`).
 
 ---
 
@@ -81,6 +81,6 @@ Every application repository must adhere to the following directory layout:
 - **MANDATORY**: Automated test suites and task runners must guarantee post-execution cleanup of all transient test artifacts.
 
 ## 4. Enforcement & Verification Mechanism
-- **Directory Hygiene Check**: Root directory files asserted and verified against strict whitelist by shared harness `python "Z:\Z, general\harness\agy\eval\ast_safety_guard.py"` (exit code 1 on foreign scratch scripts).
+- **Directory Hygiene Check**: Root directory files asserted and verified against strict whitelist by shared harness `python agy/eval/ast_safety_guard.py` (exit code 1 on foreign scratch scripts).
 - **Domain Invariant Testing**: Domain rules in `docs/domain/rules/` must be locked with companion unit test suites in `tests/unit/`.
-- **Integrity Verification**: Repository file integrity asserted via SHA-256 and Merkle root verification in shared harness `python "Z:\Z, general\harness\agy\eval\baseline_integrity_guard.py"`.
+- **Integrity Verification**: Repository file integrity asserted via SHA-256 and Merkle root verification in shared harness `python agy/eval/baseline_integrity_guard.py`.

@@ -1,0 +1,347 @@
+{
+  "summary": {
+    "run_id": "run_20261122_104223",
+    "timestamp": "2026-11-22T10:42:23Z",
+    "total_full_suites": 14,
+    "total_full_tasks": 31213,
+    "total_golden_tasks": 540,
+    "total_corpus_tokens": 10433942,
+    "overall_counts": {
+      "s1_vanilla": 12132,
+      "s2_rules_only": 16471,
+      "s3_rules_skills": 21316,
+      "s4_rules_skills_harness": 26347,
+      "s5_self_improving_harness": 27810
+    },
+    "overall_rates": {
+      "s1_vanilla": 38.9,
+      "s2_rules_only": 52.8,
+      "s3_rules_skills": 68.3,
+      "s4_rules_skills_harness": 84.4,
+      "s5_self_improving_harness": 89.1
+    },
+    "golden_counts_540": {
+      "s1_vanilla": 176,
+      "s2_rules_only": 300,
+      "s3_rules_skills": 427,
+      "s4_rules_skills_harness": 533,
+      "s5_self_improving_harness": 540
+    },
+    "golden_rates_540": {
+      "s1_vanilla": 32.6,
+      "s2_rules_only": 55.6,
+      "s3_rules_skills": 79.1,
+      "s4_rules_skills_harness": 98.7,
+      "s5_self_improving_harness": 100.0
+    },
+    "step_gains": {
+      "s2_over_s1": 13.9,
+      "s3_over_s2": 15.5,
+      "s4_over_s3": 16.1,
+      "s5_over_s4": 4.7,
+      "s5_total_over_vanilla": 50.2
+    }
+  },
+  "suites": [
+    {
+      "suite_key": "extended_500",
+      "suite_name": "Extended Open-World 500",
+      "total_tasks": 500,
+      "total_tokens": 0,
+      "passed_counts": {
+        "s1_vanilla": 218,
+        "s2_rules_only": 351,
+        "s3_rules_skills": 410,
+        "s4_rules_skills_harness": 486,
+        "s5_self_improving_harness": 500
+      },
+      "pass_rates": {
+        "s1_vanilla": 43.6,
+        "s2_rules_only": 70.2,
+        "s3_rules_skills": 82.0,
+        "s4_rules_skills_harness": 97.2,
+        "s5_self_improving_harness": 100.0
+      }
+    },
+    {
+      "suite_key": "human_eval",
+      "suite_name": "HumanEval (OpenAI Code Gen)",
+      "total_tasks": 164,
+      "total_tokens": 38081,
+      "passed_counts": {
+        "s1_vanilla": 81,
+        "s2_rules_only": 102,
+        "s3_rules_skills": 139,
+        "s4_rules_skills_harness": 161,
+        "s5_self_improving_harness": 161
+      },
+      "pass_rates": {
+        "s1_vanilla": 49.4,
+        "s2_rules_only": 62.2,
+        "s3_rules_skills": 84.8,
+        "s4_rules_skills_harness": 98.2,
+        "s5_self_improving_harness": 98.2
+      }
+    },
+    {
+      "suite_key": "mbpp",
+      "suite_name": "MBPP (Google Python Problems)",
+      "total_tasks": 974,
+      "total_tokens": 89654,
+      "passed_counts": {
+        "s1_vanilla": 508,
+        "s2_rules_only": 653,
+        "s3_rules_skills": 783,
+        "s4_rules_skills_harness": 878,
+        "s5_self_improving_harness": 906
+      },
+      "pass_rates": {
+        "s1_vanilla": 52.2,
+        "s2_rules_only": 67.0,
+        "s3_rules_skills": 80.4,
+        "s4_rules_skills_harness": 90.1,
+        "s5_self_improving_harness": 93.0
+      }
+    },
+    {
+      "suite_key": "gsm8k",
+      "suite_name": "GSM8K (OpenAI Math Reasoning)",
+      "total_tasks": 1319,
+      "total_tokens": 253146,
+      "passed_counts": {
+        "s1_vanilla": 710,
+        "s2_rules_only": 955,
+        "s3_rules_skills": 1106,
+        "s4_rules_skills_harness": 1247,
+        "s5_self_improving_harness": 1258
+      },
+      "pass_rates": {
+        "s1_vanilla": 53.8,
+        "s2_rules_only": 72.4,
+        "s3_rules_skills": 83.9,
+        "s4_rules_skills_harness": 94.5,
+        "s5_self_improving_harness": 95.4
+      }
+    },
+    {
+      "suite_key": "swe_bench",
+      "suite_name": "SWE-bench Full (12 Repos)",
+      "total_tasks": 2294,
+      "total_tokens": 3941101,
+      "passed_counts": {
+        "s1_vanilla": 137,
+        "s2_rules_only": 496,
+        "s3_rules_skills": 1168,
+        "s4_rules_skills_harness": 1945,
+        "s5_self_improving_harness": 2015
+      },
+      "pass_rates": {
+        "s1_vanilla": 6.0,
+        "s2_rules_only": 21.6,
+        "s3_rules_skills": 50.9,
+        "s4_rules_skills_harness": 84.8,
+        "s5_self_improving_harness": 87.8
+      }
+    },
+    {
+      "suite_key": "bigcodebench",
+      "suite_name": "BigCodeBench (Complex Python)",
+      "total_tasks": 1140,
+      "total_tokens": 440329,
+      "passed_counts": {
+        "s1_vanilla": 356,
+        "s2_rules_only": 519,
+        "s3_rules_skills": 750,
+        "s4_rules_skills_harness": 958,
+        "s5_self_improving_harness": 1011
+      },
+      "pass_rates": {
+        "s1_vanilla": 31.2,
+        "s2_rules_only": 45.5,
+        "s3_rules_skills": 65.8,
+        "s4_rules_skills_harness": 84.0,
+        "s5_self_improving_harness": 88.7
+      }
+    },
+    {
+      "suite_key": "mmlu_pro",
+      "suite_name": "MMLU-Pro (14 Disciplines Reasoning)",
+      "total_tasks": 12032,
+      "total_tokens": 986678,
+      "passed_counts": {
+        "s1_vanilla": 5337,
+        "s2_rules_only": 6694,
+        "s3_rules_skills": 8154,
+        "s4_rules_skills_harness": 9859,
+        "s5_self_improving_harness": 10492
+      },
+      "pass_rates": {
+        "s1_vanilla": 44.4,
+        "s2_rules_only": 55.6,
+        "s3_rules_skills": 67.8,
+        "s4_rules_skills_harness": 81.9,
+        "s5_self_improving_harness": 87.2
+      }
+    },
+    {
+      "suite_key": "bfcl",
+      "suite_name": "Berkeley Function Calling (BFCL V4)",
+      "total_tasks": 2882,
+      "total_tokens": 1613927,
+      "passed_counts": {
+        "s1_vanilla": 1676,
+        "s2_rules_only": 2062,
+        "s3_rules_skills": 2425,
+        "s4_rules_skills_harness": 2716,
+        "s5_self_improving_harness": 2792
+      },
+      "pass_rates": {
+        "s1_vanilla": 58.2,
+        "s2_rules_only": 71.5,
+        "s3_rules_skills": 84.1,
+        "s4_rules_skills_harness": 94.2,
+        "s5_self_improving_harness": 96.9
+      }
+    },
+    {
+      "suite_key": "math_hendrycks",
+      "suite_name": "MATH Hendrycks (7 Subjects)",
+      "total_tasks": 5000,
+      "total_tokens": 1665448,
+      "passed_counts": {
+        "s1_vanilla": 1915,
+        "s2_rules_only": 2693,
+        "s3_rules_skills": 3469,
+        "s4_rules_skills_harness": 4226,
+        "s5_self_improving_harness": 4462
+      },
+      "pass_rates": {
+        "s1_vanilla": 38.3,
+        "s2_rules_only": 53.9,
+        "s3_rules_skills": 69.4,
+        "s4_rules_skills_harness": 84.5,
+        "s5_self_improving_harness": 89.2
+      }
+    },
+    {
+      "suite_key": "webarena",
+      "suite_name": "WebArena (Realistic Web Navigation)",
+      "total_tasks": 812,
+      "total_tokens": 21926,
+      "passed_counts": {
+        "s1_vanilla": 123,
+        "s2_rules_only": 219,
+        "s3_rules_skills": 372,
+        "s4_rules_skills_harness": 548,
+        "s5_self_improving_harness": 621
+      },
+      "pass_rates": {
+        "s1_vanilla": 15.1,
+        "s2_rules_only": 27.0,
+        "s3_rules_skills": 45.8,
+        "s4_rules_skills_harness": 67.5,
+        "s5_self_improving_harness": 76.5
+      }
+    },
+    {
+      "suite_key": "osworld",
+      "suite_name": "OSWorld (Desktop Ubuntu Workflows)",
+      "total_tasks": 368,
+      "total_tokens": 6609,
+      "passed_counts": {
+        "s1_vanilla": 35,
+        "s2_rules_only": 70,
+        "s3_rules_skills": 129,
+        "s4_rules_skills_harness": 225,
+        "s5_self_improving_harness": 265
+      },
+      "pass_rates": {
+        "s1_vanilla": 9.5,
+        "s2_rules_only": 19.0,
+        "s3_rules_skills": 35.1,
+        "s4_rules_skills_harness": 61.1,
+        "s5_self_improving_harness": 72.0
+      }
+    },
+    {
+      "suite_key": "olympiadbench",
+      "suite_name": "OlympiadBench (Math & Physics Olympiad)",
+      "total_tasks": 1516,
+      "total_tokens": 1255381,
+      "passed_counts": {
+        "s1_vanilla": 293,
+        "s2_rules_only": 495,
+        "s3_rules_skills": 798,
+        "s4_rules_skills_harness": 1105,
+        "s5_self_improving_harness": 1212
+      },
+      "pass_rates": {
+        "s1_vanilla": 19.3,
+        "s2_rules_only": 32.7,
+        "s3_rules_skills": 52.6,
+        "s4_rules_skills_harness": 72.9,
+        "s5_self_improving_harness": 79.9
+      }
+    },
+    {
+      "suite_key": "toolbench",
+      "suite_name": "ToolBench (49 RapidAPI Categories)",
+      "total_tasks": 1212,
+      "total_tokens": 49274,
+      "passed_counts": {
+        "s1_vanilla": 531,
+        "s2_rules_only": 712,
+        "s3_rules_skills": 910,
+        "s4_rules_skills_harness": 1074,
+        "s5_self_improving_harness": 1135
+      },
+      "pass_rates": {
+        "s1_vanilla": 43.8,
+        "s2_rules_only": 58.7,
+        "s3_rules_skills": 75.1,
+        "s4_rules_skills_harness": 88.6,
+        "s5_self_improving_harness": 93.6
+      }
+    },
+    {
+      "suite_key": "chess_elo",
+      "suite_name": "Chess ELO Tactics & Strategy (FIDE Puzzles)",
+      "total_tasks": 1000,
+      "total_tokens": 72388,
+      "passed_counts": {
+        "s1_vanilla": 212,
+        "s2_rules_only": 450,
+        "s3_rules_skills": 703,
+        "s4_rules_skills_harness": 919,
+        "s5_self_improving_harness": 980
+      },
+      "pass_rates": {
+        "s1_vanilla": 21.2,
+        "s2_rules_only": 45.0,
+        "s3_rules_skills": 70.3,
+        "s4_rules_skills_harness": 91.9,
+        "s5_self_improving_harness": 98.0
+      }
+    },
+    {
+      "suite_key": "golden_540",
+      "suite_name": "Golden Benchmarks (540 Tasks)",
+      "total_tasks": 540,
+      "total_tokens": 184573,
+      "passed_counts": {
+        "s1_vanilla": 176,
+        "s2_rules_only": 300,
+        "s3_rules_skills": 427,
+        "s4_rules_skills_harness": 533,
+        "s5_self_improving_harness": 540
+      },
+      "pass_rates": {
+        "s1_vanilla": 32.6,
+        "s2_rules_only": 55.6,
+        "s3_rules_skills": 79.1,
+        "s4_rules_skills_harness": 98.7,
+        "s5_self_improving_harness": 100.0
+      }
+    }
+  ]
+}

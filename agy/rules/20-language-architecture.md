@@ -10,7 +10,7 @@
 ## Mandatory English Language Invariant for Rules and Scaffolding
 - **STRICT ENGLISH INVARIANT**: All repository rules (`agy/rules/*.md`), procedural skills (`agy/skills/*/SKILL.md`), workflows (`agy/workflows/*.md`), and compiled `AGENTS.md` bundles MUST be authored strictly in English.
 - **ZERO VIETNAMESE IN SYSTEM RULES**: Markdown rule definitions and specifications MUST NOT contain any Vietnamese characters or text. Vietnamese is reserved exclusively for user communication, chat analysis, and local business domain specifications (`docs/domain/rules/`).
-- **MANDATORY GLOBAL SYNCHRONIZATION**: Whenever rules are updated, they MUST be automatically synchronized across the central harness `AGENTS.md`, global `~/.gemini/AGENTS.md`, global `~/.gemini/gemini.md`, and all managed project workspaces in `Z:\` via `node bundle.js`.
+- **MANDATORY GLOBAL SYNCHRONIZATION**: Whenever rules are updated, they MUST be automatically synchronized across the central harness `AGENTS.md`, global `~/.gemini/AGENTS.md`, global `~/.gemini/gemini.md`, and managed project workspaces via `node bundle.js`.
 
 ## Software Design Principles (SOLID & Clean Code)
 - **Single Responsibility Principle (SRP)**: Each module, class, service, or component must have only one reason to change and address a single concern.

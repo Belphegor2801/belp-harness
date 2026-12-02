@@ -21,5 +21,5 @@
 ---
 
 ## 3. Chốt Chặn Khóa Nghiệp Vụ Bằng Unit Test (Business Invariant Test)
-Mọi thay đổi biểu phí hoặc logic chiết khấu VIP bắt buộc phải kèm theo bài kiểm thử đơn vị hồi quy tại [`tests/unit/test_business_invariants.py`](file:///Z:/Z,%20general/harness/tests/unit/test_business_invariants.py).
+Mọi thay đổi biểu phí hoặc logic chiết khấu VIP bắt buộc phải kèm theo bài kiểm thử đơn vị hồi quy tại [`tests/unit/test_business_invariants.py`](../tests/unit/test_business_invariants.py).
 Tuyệt đối cấm sửa đổi công thức tính phí mà không vượt qua bài kiểm chuẩn đơn vị này.

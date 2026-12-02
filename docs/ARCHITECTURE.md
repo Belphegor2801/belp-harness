@@ -430,3 +430,73 @@ harness/
 6. **Anti-Ghost Rules & Full Pipeline Trace Invariant**: CẤM chỉ lưu vết text phòng ngừa trong `records.jsonl` mà không kết tinh thành tệp quy tắc thực tế trên ổ đĩa (`agy/rules/` hoặc `docs/domain/rules/`); BẮT BUỘC lưu vết đủ 7 công đoạn trong trường `pipeline_trace`.
 7. **Zero-Guessing & Clarification Invariant**: Khi yêu cầu có điểm mơ hồ vượt ngưỡng an toàn ($S_{\text{ambiguity}} > 0.55/0.35$ đo bởi `evaluate_ambiguity.py`) hoặc thiếu Scope/Goal rõ ràng, Agent TUYỆT ĐỐI CẤM đoán mò hay tự biên tự diễn; BẮT BUỘC phải dừng lại để hỏi làm rõ người dùng qua `ask_question` trước khi bắt đầu SDLC.
 8. **Default Coding & Review Invariant (Ponytail Discipline)**: Mọi thao tác lập trình bắt buộc áp dụng nguyên lý Ponytail (thay đổi tối thiểu, YAGNI, không thêm abstraction thừa). Trước khi báo hoàn thành bắt buộc phải thực hiện review chất lượng (kiểm tra an toàn, tải, edge cases và nêu rõ những gì đã bỏ qua/chưa kiểm tra).
+
+---
+
+## 8. Cơ Sở Lý Thuyết & Danh Mục Trích Dẫn Học Thuật (Theoretical Foundations & Literature Citations)
+
+Toàn bộ các thành phần kiến trúc trong **Native Antigravity Harness** được xây dựng trên nền tảng các công trình nghiên cứu khoa học và bài báo bình duyệt (peer-reviewed) uy tín hàng đầu trong giai đoạn 2021–2024:
+
+```
+                                  ┌────────────────────────────────────────────────────────┐
+                                  │   CƠ SỞ LÝ THUYẾT & DANH MỤC TRÍCH DẪN HỌC THUẬT       │
+                                  └───────────────────────────┬────────────────────────────┘
+                                                              │
+         ┌───────────────────────────────┬────────────────────┴───────────────┬───────────────────────────────┐
+         ▼                               ▼                                    ▼                               ▼
+ 1. BỘ NHỚ & TRI THỨC            2. GIÀN GIÁO & GIAO DIỆN             3. TỰ HỌC & ĐỐI TRỌNG           4. KIỂM ĐỊNH TẤT ĐỊNH
+  (CoALA, TMLR 2024)              (SWE-agent, NeurIPS 2024)            (DeepMind Test-Time, 2024)      (ICML 2023, ICLR 2024)
+ • Working Memory (Context)      • Agent-Computer Interface           • Search against verifiers      • Goodhart's Law & Anti-Hacking
+ • Episodic Memory (Traces)      • Linter-in-the-loop                 • Repeated parallel sampling    • Deterministic Exit Code 0
+ • Semantic Memory (Rules)       • Scoped tool boundaries             • Contrastive Hypothesis (K=3)  • AST Static Verification
+ • Procedural Memory (Skills)    • Shell execution reliability        • Verbal reinforcement loop     • Docker sandbox isolation
+```
+
+### 8.1. Kiến Trúc Nhận Thức & Mô Hình Bộ Nhớ 4 Tầng (CoALA Framework)
+- **Bài báo gốc:** Sumers, T. R., Yao, S., Narasimhan, K., & Griffiths, T. L. (2024).  
+  *"Cognitive Architectures for Language Agents"*. **Transactions on Machine Learning Research (TMLR)**.  
+  Link trích dẫn: [arXiv:2309.02427](https://arxiv.org/abs/2309.02427).
+- **Ứng dụng vào Harness:** Phân định dứt khoát 4 phân vùng bộ nhớ:
+  1. *Working Memory*: Cửa sổ context ngữ cảnh tức thời (`transcript.jsonl`).
+  2. *Episodic Memory*: Lịch sử đính chính và bài học thất bại (`user_corrections.jsonl`, `records.jsonl`).
+  3. *Semantic Memory*: Tri thức quy tắc kiến trúc bất biến (`agy/rules/`, `AGENTS.md`).
+  4. *Procedural Memory*: Thư viện kỹ năng và công cụ thao tác tự động (`agy/skills/`).
+
+### 8.2. Hạ Tầng Giàn Giáo & Giao Diện Tác Nhân (Agent-Computer Interfaces - ACI)
+- **Bài báo gốc:** Yang, J., Jimenez, C. E., Wettig, A., Lieret, K., Yao, S., Narasimhan, K., & Press, O. (Princeton University, 2024).  
+  *"SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"*. **NeurIPS 2024**.  
+  Link trích dẫn: [arXiv:2405.15793](https://arxiv.org/abs/2405.15793).
+- **Ứng dụng vào Harness:** Chứng minh rằng mô hình nền thô (raw LLM) gặp trần năng lực thấp khi thao tác trên codebase lớn. Việc thiết lập giàn giáo ACI (bắt lỗi cú pháp tại chỗ, linter-in-the-loop, giới hạn phạm vi file, kiểm soát shell thực thi) nâng cao hiệu năng giải quyết vấn đề repository gấp 4 lần mà không cần thay đổi trọng số mô hình.
+
+### 8.3. Tự Học Bằng Phản Tư Bằng Lời & Tích Lũy Kỹ Năng Liên Tục
+- **Bài báo 1 (Reflexion):** Shinn, N., Cassano, F., Gopinath, A., Narasimhan, K., & Yao, S. (2023).  
+  *"Reflexion: Language Agents with Verbal Reinforcement Learning"*. **NeurIPS 2023**.  
+  Link trích dẫn: [arXiv:2303.11366](https://arxiv.org/abs/2303.11366).  
+  *Ứng dụng:* Thay vì cập nhật trọng số gradient (vốn tốn kém và gây quên tri thức cũ), agent chuyển đổi tín hiệu lỗi môi trường thành các ghi chú tự phản tư (verbal reflection) lưu trữ trong Episodic Memory để điều chỉnh hành vi ở các lượt sau.
+- **Bài báo 2 (Voyager):** Wang, G., Xie, Y., Jiang, Y., Mandlekar, A., Xiao, C., Zhu, Y., Fan, L., & Anandkumar, A. (2023).  
+  *"Voyager: An Open-Ended Embodied Agent with Large Language Models"*. **NeurIPS 2023**.  
+  Link trích dẫn: [arXiv:2305.16291](https://arxiv.org/abs/2305.16291).  
+  *Ứng dụng:* Cơ chế tổng hợp kỹ năng tự động (skill synthesis), kiểm thử mã trong sandbox và bổ sung kỹ năng mới vào thư viện kỹ năng có khả năng tái sử dụng (Procedural Memory).
+
+### 8.4. Mở Rộng Tính Toán Khi Suy Luận & Động Cơ Đối Trọng Đa Biến Thể
+- **Bài báo 1 (Test-Time Compute Scaling):** Snell, C., Lee, J., Xu, K., & Kumar, A. (Google DeepMind & UC Berkeley, 2024).  
+  *"Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters"*.  
+  Link trích dẫn: [arXiv:2408.03314](https://arxiv.org/abs/2408.03314).  
+  *Ứng dụng:* Thay vì mở rộng pretraining, việc tăng cường năng lực tính toán tại thời điểm suy luận (Inference Compute) thông qua tìm kiếm có kiểm định (verifier-guided search) và thử nghiệm song song nhiều ứng viên đối trọng mang lại bước nhảy vọt về hiệu năng.
+- **Bài báo 2 (Repeated Sampling & Coverage Expansion):** Brown, B., Juravsky, J., Ryan, E., Clark, C., & Zettlemoyer, L. (2024).  
+  *"Large Language Monkeys: Scaling Inference Compute with Repeated Sampling"*.  
+  Link trích dẫn: [arXiv:2407.21787](https://arxiv.org/abs/2407.21787).  
+  *Ứng dụng:* Xây dựng động cơ **Contrastive Propose-Probe-Compose ($K=3$)** sinh các giả thuyết đối trọng theo các trục trực giao (Semantic vs. Procedural vs. Structural) để tối đa hóa không gian tìm kiếm lời giải.
+
+### 8.5. Chống Hiện Tượng Tự Chấm Điểm Ảo (Reward Hacking & Verifier Ground Truth)
+- **Bài báo 1 (Reward Model Overoptimization):** Gao, L., Schulman, J., & Hilton, J. (OpenAI, 2023).  
+  *"Scaling Laws for Reward Model Overoptimization"*. **ICML 2023**.  
+  Link trích dẫn: [arXiv:2210.10760](https://arxiv.org/abs/2210.10760).  
+  *Ứng dụng:* Hiện tượng Định luật Goodhart: Khi một độ đo (hoặc một LLM tự chấm điểm) được dùng làm mục tiêu tối ưu, nó sẽ nhanh chóng mất đi tính chính xác (Agent sẽ sinh văn bản nịnh tai hoặc lách luật để qua ải). Do đó, Belp Harness áp dụng chốt chặn **Zero-Self-Grading Invariant**: Mọi kiểm định bắt buộc phải do trình thông dịch Python, bộ kiểm tra AST tĩnh và kiểm thử đơn vị độc lập thực thi.
+- **Bài báo 2 (SWE-bench):** Jimenez, C. E., Yang, J., Wettig, A., Yao, S., Pei, K., Press, O., & Narasimhan, K. (Princeton & OpenAI, 2024).  
+  *"SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"*. **ICLR 2024**.  
+  Link trích dẫn: [arXiv:2310.06770](https://arxiv.org/abs/2310.06770).  
+  *Ứng dụng:* Xác lập tiêu chuẩn kiểm thử cấp độ repository thực tế qua Git Diff và Unit Test Pass.
+- **Bài báo 3 (BigCodeBench):** Zhuo, T. Y., Vu, M. N., Chim, J., et al. (2024).  
+  *"BigCodeBench: Benchmarking Code Generation with Diverse Function Calls and Complex Instructions"*.  
+  Link trích dẫn: [arXiv:2406.15877](https://arxiv.org/abs/2406.15877).

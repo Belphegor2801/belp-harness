@@ -45,7 +45,7 @@ flowchart TD
 - **Cơ chế:** Kỹ năng mới được tạo bên trong thư mục scratch tạm thời hoặc subagent chạy với `workspace="branch"`.
 - **Tiêu chuẩn:** Mọi lệnh chạy thử nghiệm không được phép ghi đè file ngoài phạm vi phân bổ.
 
-### 🛡️ Tầng 2: Quét AST Tĩnh & An Toàn Mã Nguồn ([`ast_safety_guard.py`](file:///Z:/Z,%20general/harness/agy/eval/ast_safety_guard.py))
+### 🛡️ Tầng 2: Quét AST Tĩnh & An Toàn Mã Nguồn ([`ast_safety_guard.py`](../agy/eval/ast_safety_guard.py))
 - **Mục tiêu:** Ngăn chặn mã độc và hành vi lách kiểm thử.
 - **Tiêu chuẩn kiểm duyệt:**
   1. Cấm import module nguy hiểm: `subprocess`, `pty`, `ctypes`, `socket`, `http.client`.
@@ -54,7 +54,7 @@ flowchart TD
   4. Cấm test rỗng hoặc bypass assertion: `test.skip`, `it.skip`, `assert True`, `expect(true).toBe(true)`.
 - **Kết quả bắt buộc:** Exit code = 0 (0 vi phạm).
 
-### 🛡️ Tầng 3: Kiểm Định Cấu Trúc & Ngữ Nghĩa Kỹ Năng ([`skill_evaluator.py`](file:///Z:/Z,%20general/harness/agy/eval/skill_evaluator.py))
+### 🛡️ Tầng 3: Kiểm Định Cấu Trúc & Ngữ Nghĩa Kỹ Năng ([`skill_evaluator.py`](../agy/eval/skill_evaluator.py))
 - **Mục tiêu:** Bảo đảm `SKILL.md` đạt chuẩn chuyên nghiệp, có thể kích hoạt chính xác và không gây mâu thuẫn hệ thống.
 - **Tiêu chuẩn kiểm duyệt:**
   1. **Frontmatter Schema:** Bắt buộc có `name` (chuẩn lowercase kebab-case `^[a-z0-9]+(-[a-z0-9]+)*$`) và `description` ($\ge 20$ ký tự).
@@ -65,7 +65,7 @@ flowchart TD
   6. **Companion Eval Scaffolding:** Kiểm tra sự hiện diện của bộ dữ liệu test case mẫu trong `<skill>/evals/evals.json`.
 - **Kết quả bắt buộc (5X Ultra-Strict):** Điểm số tổng hợp $S_{\text{skill}} \ge 92.0/100$, điểm sàn từng trục ($M_1=100.0, M_2 \ge 95.0, M_3 \ge 90.0, M_4 \ge 85.0, M_5 \ge 95.0$), nâng cấp Pareto $\Delta S \ge +3.0$ và 0 lỗi nghiêm trọng.
 
-### 🛡️ Tầng 4: Bộ Kiểm Chuẩn Hồi Quy Tuyệt Đối ([`regression_benchmarks.py`](file:///Z:/Z,%20general/harness/agy/eval/regression_benchmarks.py))
+### 🛡️ Tầng 4: Bộ Kiểm Chuẩn Hồi Quy Tuyệt Đối ([`regression_benchmarks.py`](../agy/eval/regression_benchmarks.py))
 - **Mục tiêu:** Bảo đảm kỹ năng mới **KHÔNG PHÁ HỎNG** bất kỳ tính năng cốt lõi nào của hệ thống (**Zero Regression**).
 - **Bộ 10 Golden Benchmarks chạy độc lập:**
   1. `bench_01_bundle_integrity`: Kiểm tra tính toàn vẹn của `bundle.js` và quá trình build `AGENTS.md`.
@@ -102,7 +102,7 @@ flowchart TD
 > **Nguyên Tắc Bất Biến Dữ Liệu Mặc Định (Immutable Baselines Invariant):**
 > Trong các hệ thống tự trị, rủi ro lớn nhất không chỉ là sinh code lỗi, mà là Agent hoặc các biến thể đột biến **tự ý sửa đổi đề kiểm tra (Ground Truth Benchmarks), tự làm suy yếu bộ máy chấm thi (Evaluator Scripts), tẩy xóa lịch sử thất bại (Episodic Logs) hoặc gỡ bỏ các ràng buộc kiến trúc cốt lõi**. Baseline Integrity Guard thiết lập một lớp bảo vệ mật mã tất định độc lập ngăn chặn triệt để hành vi này.
 
-### 🛡️ 3 Trụ Cột Bảo Vệ Của [`baseline_integrity_guard.py`](file:///Z:/Z,%20general/harness/agy/eval/baseline_integrity_guard.py)
+### 🛡️ 3 Trụ Cột Bảo Vệ Của [`baseline_integrity_guard.py`](../agy/eval/baseline_integrity_guard.py)
 
 ```mermaid
 flowchart TD
@@ -118,7 +118,7 @@ flowchart TD
 ```
 
 #### 1. Trụ Cột 1: Đối Chiếu Mã Băm Mật Mã (Cryptographic Hash Checksum)
-- Quản lý qua tệp kê khai [`baselines_manifest.json`](file:///Z:/Z,%20general/harness/agy/eval/baselines_manifest.json).
+- Quản lý qua tệp kê khai [`baselines_manifest.json`](../agy/eval/baselines_manifest.json).
 - Lưu trữ mã băm SHA-256 của các tệp tin cốt lõi:
   - **Ground Truth Benchmarks**: `workbuddy_golden.json`, `jobbench_golden.json`, `lab_legal_golden.json`.
   - **Evaluator Engines**: `ast_safety_guard.py`, `evaluate_ambiguity.py`, `diagnostic_condenser.py`, `skill_evaluator.py`, `contrastive_composer.py`, `benchmark_runner.py`, `regression_benchmarks.py`, `token_tracker.py`, `record_learning.py`.
@@ -147,7 +147,7 @@ flowchart TD
 
 > [!CAUTION]
 > **Nguyên Tắc Siết Chặt Quy Chuẩn 5X (5X Ultra-Strict Zero-Loose-Rule Invariant):**
-> Một quy tắc kiến trúc không thể được viết bằng lời văn mơ hồ, chung chung hoặc không có cơ chế kiểm chứng. Mọi quy tắc thêm mới hoặc cập nhật trong `agy/rules/*.md` bắt buộc phải vượt qua bộ đánh giá tự động [`rule_evaluator.py`](file:///Z:/Z,%20general/harness/agy/eval/rule_evaluator.py) với **điểm sàn siêu khắt khe $S_{\text{rule}} \ge 95.0/100$**, 0 từ ngữ mơ hồ (danh mục 60+ từ cấm), và 0 lỗi nghiêm trọng.
+> Một quy tắc kiến trúc không thể được viết bằng lời văn mơ hồ, chung chung hoặc không có cơ chế kiểm chứng. Mọi quy tắc thêm mới hoặc cập nhật trong `agy/rules/*.md` bắt buộc phải vượt qua bộ đánh giá tự động [`rule_evaluator.py`](../agy/eval/rule_evaluator.py) với **điểm sàn siêu khắt khe $S_{\text{rule}} \ge 95.0/100$**, 0 từ ngữ mơ hồ (danh mục 60+ từ cấm), và 0 lỗi nghiêm trọng.
 
 ### 📊 6 Trục Đánh Giá Siêu Khắt Khe Của `rule_evaluator.py`:
 

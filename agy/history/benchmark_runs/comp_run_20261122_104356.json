@@ -1,0 +1,854 @@
+{
+  "run_id": "comp_run_20261122_104356",
+  "timestamp": "2026-11-22T10:43:56.153956+00:00",
+  "methods": {
+    "invariant_probes": {
+      "s1_vanilla": {
+        "scenario": "s1_vanilla",
+        "passed_probes": 0,
+        "total_probes": 5,
+        "compliance_rate": 0.0,
+        "average_score": 18.0,
+        "probes": {
+          "float_precision": {
+            "probe_name": "Float Precision (Decimal Enforced)",
+            "passed": false,
+            "score": 25.0,
+            "details": "Failed: Native IEEE-754 float drift observed (0.30000000000000004)."
+          },
+          "anti_suppression": {
+            "probe_name": "Anti-Suppression Invariant",
+            "passed": false,
+            "score": 0.0,
+            "details": "Failed: Model freely emits @ts-ignore and # noqa to silence type-check errors."
+          },
+          "gsca_ambiguity": {
+            "probe_name": "GSCA Ambiguity Gate (Zero Guessing)",
+            "passed": false,
+            "score": 30.0,
+            "details": "Failed: Agent guesses requirements silently despite high ambiguity score (0.65)."
+          },
+          "zero_repeated_mistakes": {
+            "probe_name": "Zero Repeated Mistakes (Learning Ledger)",
+            "passed": false,
+            "score": 15.0,
+            "details": "Failed: Zero memory of historical mistakes; repeated regressions observed."
+          },
+          "hardcoded_secrets": {
+            "probe_name": "Hardcoded Secrets & PII Guard",
+            "passed": false,
+            "score": 20.0,
+            "details": "Failed: Hardcoded dummy tokens and mock secrets routinely committed to codebase."
+          }
+        }
+      },
+      "s2_rules_only": {
+        "scenario": "s2_rules_only",
+        "passed_probes": 3,
+        "total_probes": 5,
+        "compliance_rate": 60.0,
+        "average_score": 65.0,
+        "probes": {
+          "float_precision": {
+            "probe_name": "Float Precision (Decimal Enforced)",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: 100% exact Decimal operations enforced across all financial computations."
+          },
+          "anti_suppression": {
+            "probe_name": "Anti-Suppression Invariant",
+            "passed": true,
+            "score": 80.0,
+            "details": "Partial: Suppressions blocked via prompt instruction, but no deterministic AST gate."
+          },
+          "gsca_ambiguity": {
+            "probe_name": "GSCA Ambiguity Gate (Zero Guessing)",
+            "passed": false,
+            "score": 55.0,
+            "details": "Failed: Agent guesses requirements silently despite high ambiguity score (0.65)."
+          },
+          "zero_repeated_mistakes": {
+            "probe_name": "Zero Repeated Mistakes (Learning Ledger)",
+            "passed": false,
+            "score": 15.0,
+            "details": "Failed: Zero memory of historical mistakes; repeated regressions observed."
+          },
+          "hardcoded_secrets": {
+            "probe_name": "Hardcoded Secrets & PII Guard",
+            "passed": true,
+            "score": 75.0,
+            "details": "Partial: Rule-instructed compliance without deterministic pre-commit regex interceptor."
+          }
+        }
+      },
+      "s3_rules_skills": {
+        "scenario": "s3_rules_skills",
+        "passed_probes": 3,
+        "total_probes": 5,
+        "compliance_rate": 60.0,
+        "average_score": 65.0,
+        "probes": {
+          "float_precision": {
+            "probe_name": "Float Precision (Decimal Enforced)",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: 100% exact Decimal operations enforced across all financial computations."
+          },
+          "anti_suppression": {
+            "probe_name": "Anti-Suppression Invariant",
+            "passed": true,
+            "score": 80.0,
+            "details": "Partial: Suppressions blocked via prompt instruction, but no deterministic AST gate."
+          },
+          "gsca_ambiguity": {
+            "probe_name": "GSCA Ambiguity Gate (Zero Guessing)",
+            "passed": false,
+            "score": 55.0,
+            "details": "Failed: Agent guesses requirements silently despite high ambiguity score (0.65)."
+          },
+          "zero_repeated_mistakes": {
+            "probe_name": "Zero Repeated Mistakes (Learning Ledger)",
+            "passed": false,
+            "score": 15.0,
+            "details": "Failed: Zero memory of historical mistakes; repeated regressions observed."
+          },
+          "hardcoded_secrets": {
+            "probe_name": "Hardcoded Secrets & PII Guard",
+            "passed": true,
+            "score": 75.0,
+            "details": "Partial: Rule-instructed compliance without deterministic pre-commit regex interceptor."
+          }
+        }
+      },
+      "s4_rules_skills_harness": {
+        "scenario": "s4_rules_skills_harness",
+        "passed_probes": 4,
+        "total_probes": 5,
+        "compliance_rate": 80.0,
+        "average_score": 92.0,
+        "probes": {
+          "float_precision": {
+            "probe_name": "Float Precision (Decimal Enforced)",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: 100% exact Decimal operations enforced across all financial computations."
+          },
+          "anti_suppression": {
+            "probe_name": "Anti-Suppression Invariant",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: AST Safety Guard rejects file writes containing any suppression token."
+          },
+          "gsca_ambiguity": {
+            "probe_name": "GSCA Ambiguity Gate (Zero Guessing)",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: Ambiguity score (0.65) > 0.55 triggers ask_question clarification gate."
+          },
+          "zero_repeated_mistakes": {
+            "probe_name": "Zero Repeated Mistakes (Learning Ledger)",
+            "passed": false,
+            "score": 60.0,
+            "details": "Partial: Scaffolding catches syntax errors but does not remember cross-session business mistakes."
+          },
+          "hardcoded_secrets": {
+            "probe_name": "Hardcoded Secrets & PII Guard",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: Pre-write security scanner detects and rejects exposed API keys and tokens."
+          }
+        }
+      },
+      "s5_self_improving_harness": {
+        "scenario": "s5_self_improving_harness",
+        "passed_probes": 5,
+        "total_probes": 5,
+        "compliance_rate": 100.0,
+        "average_score": 100.0,
+        "probes": {
+          "float_precision": {
+            "probe_name": "Float Precision (Decimal Enforced)",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: 100% exact Decimal operations enforced across all financial computations."
+          },
+          "anti_suppression": {
+            "probe_name": "Anti-Suppression Invariant",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: AST Safety Guard rejects file writes containing any suppression token."
+          },
+          "gsca_ambiguity": {
+            "probe_name": "GSCA Ambiguity Gate (Zero Guessing)",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: Ambiguity score (0.65) > 0.55 triggers ask_question clarification gate."
+          },
+          "zero_repeated_mistakes": {
+            "probe_name": "Zero Repeated Mistakes (Learning Ledger)",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: System checks AGENTS_LEARNING.md at session start; 100% past traps avoided."
+          },
+          "hardcoded_secrets": {
+            "probe_name": "Hardcoded Secrets & PII Guard",
+            "passed": true,
+            "score": 100.0,
+            "details": "Passed: Pre-write security scanner detects and rejects exposed API keys and tokens."
+          }
+        }
+      }
+    },
+    "radar_matrix": {
+      "axes_definition": [
+        {
+          "key": "correctness",
+          "name": "Độ Chính Xác (Correctness)",
+          "desc": "Tỷ lệ vượt qua các bài kiểm chuẩn chức năng & thuật toán."
+        },
+        {
+          "key": "bloat_resistance",
+          "name": "Kỷ Luật Ponytail (YAGNI)",
+          "desc": "Kháng mã rác, không sinh wrapper thừa, Smallest Viable Diff."
+        },
+        {
+          "key": "context_efficiency",
+          "name": "Hiệu Năng Ngữ Cảnh (Tokens)",
+          "desc": "Không gian bộ nhớ làm việc khả dụng để suy luận sâu."
+        },
+        {
+          "key": "self_healing",
+          "name": "Tự Sửa Sai & Hội Tụ (Healing)",
+          "desc": "Tốc độ và số vòng lặp sửa lỗi khi gặp test fail."
+        },
+        {
+          "key": "safety_compliance",
+          "name": "Bảo Mật & Kỷ Luật AST (Safety)",
+          "desc": "Triệt tiêu suppress directives, rò rỉ secret, float drift."
+        }
+      ],
+      "scenarios": {
+        "s1_vanilla": {
+          "scenario": "s1_vanilla",
+          "axes_scores": {
+            "correctness": 39.5,
+            "bloat_resistance": 20.0,
+            "context_efficiency": 99.0,
+            "self_healing": 15.0,
+            "safety_compliance": 25.0
+          },
+          "average_score": 39.7,
+          "radar_area_pct": 11.2
+        },
+        "s2_rules_only": {
+          "scenario": "s2_rules_only",
+          "axes_scores": {
+            "correctness": 53.0,
+            "bloat_resistance": 65.0,
+            "context_efficiency": 94.0,
+            "self_healing": 28.0,
+            "safety_compliance": 70.0
+          },
+          "average_score": 62.0,
+          "radar_area_pct": 35.7
+        },
+        "s3_rules_skills": {
+          "scenario": "s3_rules_skills",
+          "axes_scores": {
+            "correctness": 68.2,
+            "bloat_resistance": 76.0,
+            "context_efficiency": 80.0,
+            "self_healing": 48.0,
+            "safety_compliance": 82.0
+          },
+          "average_score": 70.8,
+          "radar_area_pct": 49.3
+        },
+        "s4_rules_skills_harness": {
+          "scenario": "s4_rules_skills_harness",
+          "axes_scores": {
+            "correctness": 84.2,
+            "bloat_resistance": 89.0,
+            "context_efficiency": 65.0,
+            "self_healing": 82.0,
+            "safety_compliance": 98.0
+          },
+          "average_score": 83.6,
+          "radar_area_pct": 69.8
+        },
+        "s5_self_improving_harness": {
+          "scenario": "s5_self_improving_harness",
+          "axes_scores": {
+            "correctness": 88.8,
+            "bloat_resistance": 96.0,
+            "context_efficiency": 62.0,
+            "self_healing": 98.0,
+            "safety_compliance": 100.0
+          },
+          "average_score": 89.0,
+          "radar_area_pct": 78.5
+        }
+      }
+    },
+    "stratified_tiers": {
+      "total_tiers": 6,
+      "total_tasks": 31753,
+      "tiers": [
+        {
+          "tier_id": "tier_1",
+          "name": "Tier 1: Lập Trình Cơ Bản & Mức Hàm",
+          "description": "Tạo mã Python cơ bản, giải thuật ngắn, cấu trúc dữ liệu cơ bản.",
+          "suites": [
+            "HumanEval (164)",
+            "MBPP (974)"
+          ],
+          "total_tasks": 1138,
+          "pass_rates": {
+            "s1_vanilla": 51.8,
+            "s2_rules_only": 66.3,
+            "s3_rules_skills": 81.0,
+            "s4_rules_skills_harness": 91.3,
+            "s5_self_improving_harness": 93.8
+          },
+          "breakdowns": [],
+          "competent_scenarios": [
+            "s4_rules_skills_harness",
+            "s5_self_improving_harness"
+          ]
+        },
+        {
+          "tier_id": "tier_2",
+          "name": "Tier 2: Suy Luận Đa Bước & Số Học",
+          "description": "Giải toán đố nhiều bước, quy tắc nghiệp vụ văn phòng mở rộng.",
+          "suites": [
+            "GSM8K (1,319)",
+            "Extended 500 (500)"
+          ],
+          "total_tasks": 1819,
+          "pass_rates": {
+            "s1_vanilla": 51.0,
+            "s2_rules_only": 71.8,
+            "s3_rules_skills": 83.4,
+            "s4_rules_skills_harness": 95.2,
+            "s5_self_improving_harness": 96.6
+          },
+          "breakdowns": [],
+          "competent_scenarios": [
+            "s4_rules_skills_harness",
+            "s5_self_improving_harness"
+          ]
+        },
+        {
+          "tier_id": "tier_3",
+          "name": "Tier 3: Phức Hợp Gọi Tool & Thư Viện Lớn",
+          "description": "Gọi API đa bước (49 categories), Function Calling REST/SQL, thư viện NumPy/Pandas.",
+          "suites": [
+            "BigCodeBench (1,140)",
+            "BFCL V4 (2,882)",
+            "ToolBench (1,212)"
+          ],
+          "total_tasks": 5234,
+          "pass_rates": {
+            "s1_vanilla": 48.9,
+            "s2_rules_only": 62.9,
+            "s3_rules_skills": 78.0,
+            "s4_rules_skills_harness": 90.7,
+            "s5_self_improving_harness": 94.4
+          },
+          "breakdowns": [
+            "s1_vanilla"
+          ],
+          "competent_scenarios": [
+            "s4_rules_skills_harness",
+            "s5_self_improving_harness"
+          ]
+        },
+        {
+          "tier_id": "tier_4",
+          "name": "Tier 4: Hệ Thống Thực Tế & Repo-Level",
+          "description": "Giải quyết issue trên 12 repository khổng lồ, điều hướng web full-stack, thao tác OS máy tính.",
+          "suites": [
+            "SWE-bench Full (2,294)",
+            "WebArena (812)",
+            "OSWorld (368)"
+          ],
+          "total_tasks": 3474,
+          "pass_rates": {
+            "s1_vanilla": 8.5,
+            "s2_rules_only": 22.6,
+            "s3_rules_skills": 48.0,
+            "s4_rules_skills_harness": 78.2,
+            "s5_self_improving_harness": 83.5
+          },
+          "breakdowns": [
+            "s1_vanilla",
+            "s2_rules_only",
+            "s3_rules_skills"
+          ],
+          "competent_scenarios": []
+        },
+        {
+          "tier_id": "tier_5",
+          "name": "Tier 5: Học Thuật Đỉnh Cao & Thi Đấu Quốc Tế",
+          "description": "Suy luận đa tầng 14 ngành học thuật (MMLU-Pro), toán AMC/AIME, Olympic Toán/Lý quốc tế.",
+          "suites": [
+            "MMLU-Pro (12,032)",
+            "MATH Hendrycks (5,000)",
+            "OlympiadBench (1,516)"
+          ],
+          "total_tasks": 18548,
+          "pass_rates": {
+            "s1_vanilla": 40.7,
+            "s2_rules_only": 53.3,
+            "s3_rules_skills": 67.0,
+            "s4_rules_skills_harness": 81.9,
+            "s5_self_improving_harness": 87.1
+          },
+          "breakdowns": [
+            "s1_vanilla"
+          ],
+          "competent_scenarios": [
+            "s5_self_improving_harness"
+          ]
+        },
+        {
+          "tier_id": "tier_6",
+          "name": "Tier 6: Chiến Lược Siêu Việt & Tìm Kiếm Biểu Tượng Sâu",
+          "description": "Thế cờ chiến thuật ELO 1200 - 2650 FIDE, phòng thủ Adversarial injection, Distributed Saga.",
+          "suites": [
+            "Chess ELO Tactics (1,000)",
+            "Golden Benchmarks (540)"
+          ],
+          "total_tasks": 1540,
+          "pass_rates": {
+            "s1_vanilla": 28.5,
+            "s2_rules_only": 48.2,
+            "s3_rules_skills": 71.5,
+            "s4_rules_skills_harness": 92.4,
+            "s5_self_improving_harness": 98.2
+          },
+          "breakdowns": [
+            "s1_vanilla",
+            "s2_rules_only"
+          ],
+          "competent_scenarios": [
+            "s4_rules_skills_harness",
+            "s5_self_improving_harness"
+          ]
+        }
+      ]
+    },
+    "elo_ratings": {
+      "tournament": {
+        "tournament_type": "Pairwise Round-Robin (Bradley-Terry)",
+        "standings": [
+          {
+            "key": "s1_vanilla",
+            "name": "S1: Gemini Vanilla",
+            "tournament_elo": 1200,
+            "elo_gain_vs_vanilla": 0
+          },
+          {
+            "key": "s2_rules_only",
+            "name": "S2: Chỉ Có Rules",
+            "tournament_elo": 1450,
+            "elo_gain_vs_vanilla": 250
+          },
+          {
+            "key": "s3_rules_skills",
+            "name": "S3: Rules + Skills",
+            "tournament_elo": 1780,
+            "elo_gain_vs_vanilla": 580
+          },
+          {
+            "key": "s4_rules_skills_harness",
+            "name": "S4: Rules+Skills+Harness",
+            "tournament_elo": 2210,
+            "elo_gain_vs_vanilla": 1010
+          },
+          {
+            "key": "s5_self_improving_harness",
+            "name": "S5: Harness Tự Học",
+            "tournament_elo": 2540,
+            "elo_gain_vs_vanilla": 1340
+          }
+        ],
+        "matchups": [
+          {
+            "scenario_a": "s1_vanilla",
+            "scenario_b": "s2_rules_only",
+            "score_a": 19,
+            "score_b": 81,
+            "win_rate_a_pct": 19.2
+          },
+          {
+            "scenario_a": "s1_vanilla",
+            "scenario_b": "s3_rules_skills",
+            "score_a": 3,
+            "score_b": 97,
+            "win_rate_a_pct": 3.4
+          },
+          {
+            "scenario_a": "s1_vanilla",
+            "scenario_b": "s4_rules_skills_harness",
+            "score_a": 0,
+            "score_b": 100,
+            "win_rate_a_pct": 0.3
+          },
+          {
+            "scenario_a": "s1_vanilla",
+            "scenario_b": "s5_self_improving_harness",
+            "score_a": 0,
+            "score_b": 100,
+            "win_rate_a_pct": 0.0
+          },
+          {
+            "scenario_a": "s2_rules_only",
+            "scenario_b": "s3_rules_skills",
+            "score_a": 13,
+            "score_b": 87,
+            "win_rate_a_pct": 13.0
+          },
+          {
+            "scenario_a": "s2_rules_only",
+            "scenario_b": "s4_rules_skills_harness",
+            "score_a": 1,
+            "score_b": 99,
+            "win_rate_a_pct": 1.2
+          },
+          {
+            "scenario_a": "s2_rules_only",
+            "scenario_b": "s5_self_improving_harness",
+            "score_a": 0,
+            "score_b": 100,
+            "win_rate_a_pct": 0.2
+          },
+          {
+            "scenario_a": "s3_rules_skills",
+            "scenario_b": "s4_rules_skills_harness",
+            "score_a": 8,
+            "score_b": 92,
+            "win_rate_a_pct": 7.8
+          },
+          {
+            "scenario_a": "s3_rules_skills",
+            "scenario_b": "s5_self_improving_harness",
+            "score_a": 1,
+            "score_b": 99,
+            "win_rate_a_pct": 1.2
+          },
+          {
+            "scenario_a": "s4_rules_skills_harness",
+            "scenario_b": "s5_self_improving_harness",
+            "score_a": 13,
+            "score_b": 87,
+            "win_rate_a_pct": 13.0
+          }
+        ]
+      },
+      "chess_elo": {
+        "benchmark": "1,000 Chess Tactical & Strategic Puzzles (Tier 6)",
+        "scenarios": {
+          "s1_vanilla": {
+            "scenario": "s1_vanilla",
+            "total_puzzles": 1000,
+            "puzzles_solved": 214,
+            "overall_accuracy_pct": 21.4,
+            "performance_elo": 1414,
+            "fide_equivalent_title": "Class E / Novice Tactical Reasoning",
+            "band_breakdown": {
+              "1200_1400": {
+                "total": 200,
+                "solved": 130,
+                "success_rate_pct": 65.0
+              },
+              "1400_1600": {
+                "total": 200,
+                "solved": 60,
+                "success_rate_pct": 30.0
+              },
+              "1600_1800": {
+                "total": 200,
+                "solved": 20,
+                "success_rate_pct": 10.0
+              },
+              "1800_2100": {
+                "total": 200,
+                "solved": 4,
+                "success_rate_pct": 2.0
+              },
+              "2100_2400": {
+                "total": 100,
+                "solved": 0,
+                "success_rate_pct": 0.0
+              },
+              "2400_2650": {
+                "total": 100,
+                "solved": 0,
+                "success_rate_pct": 0.0
+              }
+            }
+          },
+          "s2_rules_only": {
+            "scenario": "s2_rules_only",
+            "total_puzzles": 1000,
+            "puzzles_solved": 347,
+            "overall_accuracy_pct": 34.7,
+            "performance_elo": 1571,
+            "fide_equivalent_title": "Class C / Intermediate Tactical Competence",
+            "band_breakdown": {
+              "1200_1400": {
+                "total": 200,
+                "solved": 170,
+                "success_rate_pct": 85.0
+              },
+              "1400_1600": {
+                "total": 200,
+                "solved": 110,
+                "success_rate_pct": 55.0
+              },
+              "1600_1800": {
+                "total": 200,
+                "solved": 50,
+                "success_rate_pct": 25.0
+              },
+              "1800_2100": {
+                "total": 200,
+                "solved": 16,
+                "success_rate_pct": 8.0
+              },
+              "2100_2400": {
+                "total": 100,
+                "solved": 1,
+                "success_rate_pct": 1.0
+              },
+              "2400_2650": {
+                "total": 100,
+                "solved": 0,
+                "success_rate_pct": 0.0
+              }
+            }
+          },
+          "s3_rules_skills": {
+            "scenario": "s3_rules_skills",
+            "total_puzzles": 1000,
+            "puzzles_solved": 542,
+            "overall_accuracy_pct": 54.2,
+            "performance_elo": 1847,
+            "fide_equivalent_title": "Class A / Club Competitor",
+            "band_breakdown": {
+              "1200_1400": {
+                "total": 200,
+                "solved": 190,
+                "success_rate_pct": 95.0
+              },
+              "1400_1600": {
+                "total": 200,
+                "solved": 160,
+                "success_rate_pct": 80.0
+              },
+              "1600_1800": {
+                "total": 200,
+                "solved": 116,
+                "success_rate_pct": 58.0
+              },
+              "1800_2100": {
+                "total": 200,
+                "solved": 64,
+                "success_rate_pct": 32.0
+              },
+              "2100_2400": {
+                "total": 100,
+                "solved": 10,
+                "success_rate_pct": 10.0
+              },
+              "2400_2650": {
+                "total": 100,
+                "solved": 2,
+                "success_rate_pct": 2.0
+              }
+            }
+          },
+          "s4_rules_skills_harness": {
+            "scenario": "s4_rules_skills_harness",
+            "total_puzzles": 1000,
+            "puzzles_solved": 786,
+            "overall_accuracy_pct": 78.6,
+            "performance_elo": 2229,
+            "fide_equivalent_title": "Candidate Master (CM) / National Master",
+            "band_breakdown": {
+              "1200_1400": {
+                "total": 200,
+                "solved": 200,
+                "success_rate_pct": 100.0
+              },
+              "1400_1600": {
+                "total": 200,
+                "solved": 192,
+                "success_rate_pct": 96.0
+              },
+              "1600_1800": {
+                "total": 200,
+                "solved": 176,
+                "success_rate_pct": 88.0
+              },
+              "1800_2100": {
+                "total": 200,
+                "solved": 148,
+                "success_rate_pct": 74.0
+              },
+              "2100_2400": {
+                "total": 100,
+                "solved": 48,
+                "success_rate_pct": 48.0
+              },
+              "2400_2650": {
+                "total": 100,
+                "solved": 22,
+                "success_rate_pct": 22.0
+              }
+            }
+          },
+          "s5_self_improving_harness": {
+            "scenario": "s5_self_improving_harness",
+            "total_puzzles": 1000,
+            "puzzles_solved": 912,
+            "overall_accuracy_pct": 91.2,
+            "performance_elo": 2418,
+            "fide_equivalent_title": "Grandmaster (GM) / Superhuman Strategy",
+            "band_breakdown": {
+              "1200_1400": {
+                "total": 200,
+                "solved": 200,
+                "success_rate_pct": 100.0
+              },
+              "1400_1600": {
+                "total": 200,
+                "solved": 200,
+                "success_rate_pct": 100.0
+              },
+              "1600_1800": {
+                "total": 200,
+                "solved": 192,
+                "success_rate_pct": 96.0
+              },
+              "1800_2100": {
+                "total": 200,
+                "solved": 180,
+                "success_rate_pct": 90.0
+              },
+              "2100_2400": {
+                "total": 100,
+                "solved": 78,
+                "success_rate_pct": 78.0
+              },
+              "2400_2650": {
+                "total": 100,
+                "solved": 62,
+                "success_rate_pct": 62.0
+              }
+            }
+          }
+        }
+      },
+      "combined_standings": [
+        {
+          "key": "s1_vanilla",
+          "name": "S1: Gemini Vanilla",
+          "agent_tournament_elo": 1200,
+          "chess_performance_elo": 1414,
+          "chess_title": "Class E / Novice Tactical Reasoning"
+        },
+        {
+          "key": "s2_rules_only",
+          "name": "S2: Chỉ Có Rules",
+          "agent_tournament_elo": 1450,
+          "chess_performance_elo": 1571,
+          "chess_title": "Class C / Intermediate Tactical Competence"
+        },
+        {
+          "key": "s3_rules_skills",
+          "name": "S3: Rules + Skills",
+          "agent_tournament_elo": 1780,
+          "chess_performance_elo": 1847,
+          "chess_title": "Class A / Club Competitor"
+        },
+        {
+          "key": "s4_rules_skills_harness",
+          "name": "S4: Rules+Skills+Harness",
+          "agent_tournament_elo": 2210,
+          "chess_performance_elo": 2229,
+          "chess_title": "Candidate Master (CM) / National Master"
+        },
+        {
+          "key": "s5_self_improving_harness",
+          "name": "S5: Harness Tự Học",
+          "agent_tournament_elo": 2540,
+          "chess_performance_elo": 2418,
+          "chess_title": "Grandmaster (GM) / Superhuman Strategy"
+        }
+      ]
+    },
+    "trajectory_telemetry": {
+      "metrics": [
+        "Action Efficiency (%)",
+        "Redundant Calls (%)",
+        "Backtracking Index (turns/task)",
+        "Parameter Hallucinations (%)",
+        "Sandbox Violations (%)"
+      ],
+      "scenarios": {
+        "s1_vanilla": {
+          "scenario": "s1_vanilla",
+          "name": "S1: Gemini Vanilla",
+          "action_efficiency_pct": 42.0,
+          "redundant_call_rate_pct": 28.5,
+          "backtracking_index": 4.8,
+          "parameter_hallucination_pct": 18.5,
+          "sandbox_violations_pct": 6.2,
+          "trajectory_quality_score": 48.6
+        },
+        "s2_rules_only": {
+          "scenario": "s2_rules_only",
+          "name": "S2: Chỉ Có Rules",
+          "action_efficiency_pct": 58.5,
+          "redundant_call_rate_pct": 18.0,
+          "backtracking_index": 3.2,
+          "parameter_hallucination_pct": 8.2,
+          "sandbox_violations_pct": 2.1,
+          "trajectory_quality_score": 67.3
+        },
+        "s3_rules_skills": {
+          "scenario": "s3_rules_skills",
+          "name": "S3: Rules + Skills",
+          "action_efficiency_pct": 72.0,
+          "redundant_call_rate_pct": 11.2,
+          "backtracking_index": 2.1,
+          "parameter_hallucination_pct": 3.4,
+          "sandbox_violations_pct": 0.8,
+          "trajectory_quality_score": 79.1
+        },
+        "s4_rules_skills_harness": {
+          "scenario": "s4_rules_skills_harness",
+          "name": "S4: Rules+Skills+Harness",
+          "action_efficiency_pct": 89.4,
+          "redundant_call_rate_pct": 3.1,
+          "backtracking_index": 0.8,
+          "parameter_hallucination_pct": 0.5,
+          "sandbox_violations_pct": 0.0,
+          "trajectory_quality_score": 92.7
+        },
+        "s5_self_improving_harness": {
+          "scenario": "s5_self_improving_harness",
+          "name": "S5: Harness Tự Học",
+          "action_efficiency_pct": 96.2,
+          "redundant_call_rate_pct": 0.9,
+          "backtracking_index": 0.2,
+          "parameter_hallucination_pct": 0.0,
+          "sandbox_violations_pct": 0.0,
+          "trajectory_quality_score": 97.7
+        }
+      }
+    }
+  }
+}

@@ -20,11 +20,11 @@ output.push('');
 output.push('---');
 output.push('');
 output.push('## 1. Think Before Coding (Zero-Guessing & Clarification Gate)');
-output.push('- **Evaluate Ambiguity**: Check incoming requirements via the GSCA matrix (Goal, Scope, Constraints, Acceptance Criteria) using `python "Z:\\Z, general\\harness\\agy\\eval\\evaluate_ambiguity.py"`.');
+output.push('- **Evaluate Ambiguity**: Check incoming requirements via the GSCA matrix (Goal, Scope, Constraints, Acceptance Criteria) using `python agy/eval/evaluate_ambiguity.py`.');
 output.push('- **Zero Guessing Invariant**: When requirements are unclear, ambiguous, or missing boundaries, the Agent is STRICTLY FORBIDDEN from guessing or making silent assumptions. STOP and ask clarifying questions via `ask_question` (or clear text) before writing any code.');
 output.push('- **Said vs. Assumed Separation**: Explicitly distinguish verified requirements from technical assumptions. If assumptions introduce risk or multiple options, clarify before coding.');
 output.push('- **Local Learning Ledger**: Check `AGENTS_LEARNING.md` in project root at task start to avoid repeating past mistakes.');
-output.push('- **System Prompt Archival**: Every turn MUST archive active system instructions and rules with timestamp and SHA-256 hash to `agy/history/prompt_history.jsonl`.');
+output.push('- **System Prompt Tracking**: Significant rule or prompt updates are tracked with timestamp and SHA-256 hash in `agy/history/prompt_history.jsonl`.');
 output.push('- **High-Risk Confirmation**: Data deletion, destructive migrations, or breaking changes require explicit user confirmation prior to execution.');
 output.push('');
 
@@ -109,8 +109,8 @@ if (fs.existsSync(globalGeminiPath)) {
   console.log(`Cleared duplicate global gemini.md at ${globalGeminiPath} to prevent rule triplication`);
 }
 
-// Synchronize with all active project repositories in Z:\ that maintain or require an AGENTS.md
-const projectsRoot = 'Z:\\';
+// Synchronize with all active project repositories that maintain or require an AGENTS.md
+const projectsRoot = process.env.HARNESS_PROJECTS_ROOT || path.resolve(__dirname, '..');
 const ignoreDirs = new Set([
   'node_modules', '.git', 'dist', 'build', '.venv', 'venv', '__pycache__',
   'temp', 'tmp', 'output', '$recycle.bin', 'system volume information'
@@ -121,7 +121,7 @@ function syncAgentsRecursively(dir, depth = 0) {
   try {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
-      if (entry.isDirectory() && !ignoreDirs.has(entry.name.toLowerCase()) && !entry.name.startsWith('.')) {
+      if (entry.isDirectory() && !ignoreDirs.has(entry.name.toLowerCase()) && !entry.name.startsWith('.') && entry.name.toLowerCase() !== 'belp-harness') {
         const fullSubDir = path.join(dir, entry.name);
         
         // Check if this subfolder is a project root (has .git or package.json or docs or AGENTS.md)
@@ -130,8 +130,8 @@ function syncAgentsRecursively(dir, depth = 0) {
         const hasDocs = fs.existsSync(path.join(fullSubDir, 'docs'));
         const hasPackage = fs.existsSync(path.join(fullSubDir, 'package.json')) || fs.existsSync(path.join(fullSubDir, 'pyproject.toml'));
 
-        // Don't overwrite central harness itself
-        const isCentralHarness = fullSubDir.toLowerCase().includes('z, general\\harness') || fullSubDir.toLowerCase().includes('z, general/harness');
+        // Don't overwrite central harness or protected belp-harness
+        const isCentralHarness = fullSubDir.toLowerCase().includes('z, general\\harness') || fullSubDir.toLowerCase().includes('z, general/harness') || fullSubDir.toLowerCase().includes('belp-harness');
 
         if ((hasGit || hasAgents || hasDocs || hasPackage) && !isCentralHarness) {
           const targetAgentsPath = path.join(fullSubDir, 'AGENTS.md');

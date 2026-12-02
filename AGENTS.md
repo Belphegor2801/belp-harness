@@ -9,10 +9,10 @@
 ## 1. Think Before Coding (Zero-Guessing & Clarification Gate)
 - **User Correction Reflex & Self-Improving Hook (Stage 08)**: Whenever the user corrects mistakes, redirects behavior, or complains about flaws (e.g. "sao lại làm thế", "không được...", "phải để vào...", "cấm..."):
   1. STRICTLY MANDATORY to treat as `USER_CORRECTION` trigger immediately.
-  2. Call `read_file("agy/rules/50-self-improving-agent.md")` before replying or writing code.
-  3. Execute `python agy/eval/record_learning.py --type USER_CORRECTION` to persist to `user_corrections.jsonl` and `records.jsonl`.
+  2. Call `read_file("Z:/Z, general/harness/agy/rules/50-self-improving-agent.md")` before replying or writing code.
+  3. Execute `python "Z:\Z, general\harness\agy\eval\record_learning.py" --type USER_CORRECTION` to persist to central `user_corrections.jsonl` and `records.jsonl`.
   4. Update `AGENTS_LEARNING.md` in project root with the prevention rule so it is never repeated.
-- **Evaluate Ambiguity**: Check incoming requirements via the GSCA matrix (Goal, Scope, Constraints, Acceptance Criteria) using `python agy/eval/evaluate_ambiguity.py`.
+- **Evaluate Ambiguity**: Check incoming requirements via the GSCA matrix (Goal, Scope, Constraints, Acceptance Criteria) using `python "Z:\Z, general\harness\agy\eval\evaluate_ambiguity.py"`.
 - **Zero Guessing Invariant**: When requirements are unclear, ambiguous, or missing boundaries, the Agent is STRICTLY FORBIDDEN from guessing or making silent assumptions. STOP and ask clarifying questions via `ask_question` (or clear text) before writing any code.
 - **Said vs. Assumed Separation**: Explicitly distinguish verified requirements from technical assumptions. If assumptions introduce risk or multiple options, clarify before coding.
 - **Local Learning Ledger**: Check `AGENTS_LEARNING.md` in project root at task start to avoid repeating past mistakes.
@@ -46,12 +46,12 @@
 
 | Domain / Context Trigger | Detailed Rule Specification | Trigger Scenarios & Keywords | Action Before Modifying Code |
 | :--- | :--- | :--- | :--- |
-| **Database & Financial Consistency** | `agy/rules/30-data-storage-consistency.md` | Decimal currency, UTC timestamp, UUIDv7, schema, migration, outbox, cache | `read_file("agy/rules/30-data-storage-consistency.md")` |
-| **UI Design, Components & Styling** | `agy/rules/40-ui-style.md` | UI, component, CSS, Tailwind, style, button, table, form, modal, Figma | `read_file("agy/rules/40-ui-style.md")` |
-| **Repository Topology & Clean Architecture** | `agy/rules/15-directory-structure.md` | Directory, topology, refactor layers, domain rules, presentation, infrastructure | `read_file("agy/rules/15-directory-structure.md")` |
-| **Security, Secrets & Git Management** | `agy/rules/10-security.md` | Secrets, .env, auth, PII, .gitignore, crypto credentials, git commit standards | `read_file("agy/rules/10-security.md")` |
-| **Self-Improving Agent & Harness Engine** | `agy/rules/50-self-improving-agent.md` | Harness, self-improving, learn, golden benchmark, Pareto probe, telemetry, đính chính, chỉnh đốn, sai rồi, cấm, không được, nhắc nhở, feedback, correction, user_correction, Stage 08 | `read_file("agy/rules/50-self-improving-agent.md")` |
-| **Procedural Skills Lifecycle** | `agy/rules/05-skill-usage.md` | Skill authoring, eval, benchmark skill, tool execution, procedural memory | `read_file("agy/rules/05-skill-usage.md")` |
-| **Extended Universal Rules & Architecture** | `agy/rules/00-general.md` | Deep workflow, dependency management, clean code principles, full invariants | `read_file("agy/rules/00-general.md")` |
+| **Database & Financial Consistency** | `Z:/Z, general/harness/agy/rules/30-data-storage-consistency.md` | Decimal currency, UTC timestamp, UUIDv7, schema, migration, outbox, cache | `read_file("Z:/Z, general/harness/agy/rules/30-data-storage-consistency.md")` |
+| **UI Design, Components & Styling** | `Z:/Z, general/harness/agy/rules/40-ui-style.md` | UI, component, CSS, Tailwind, style, button, table, form, modal, Figma | `read_file("Z:/Z, general/harness/agy/rules/40-ui-style.md")` |
+| **Repository Topology & Clean Architecture** | `Z:/Z, general/harness/agy/rules/15-directory-structure.md` | Directory, topology, refactor layers, domain rules, presentation, infrastructure | `read_file("Z:/Z, general/harness/agy/rules/15-directory-structure.md")` |
+| **Security, Secrets & Git Management** | `Z:/Z, general/harness/agy/rules/10-security.md` | Secrets, .env, auth, PII, .gitignore, crypto credentials, git commit standards | `read_file("Z:/Z, general/harness/agy/rules/10-security.md")` |
+| **Self-Improving Agent & Harness Engine** | `Z:/Z, general/harness/agy/rules/50-self-improving-agent.md` | Harness, self-improving, learn, golden benchmark, Pareto probe, telemetry, đính chính, chỉnh đốn, sai rồi, cấm, không được, nhắc nhở, feedback, correction, user_correction, Stage 08 | `read_file("Z:/Z, general/harness/agy/rules/50-self-improving-agent.md")` |
+| **Procedural Skills Lifecycle** | `Z:/Z, general/harness/agy/rules/05-skill-usage.md` | Skill authoring, eval, benchmark skill, tool execution, procedural memory | `read_file("Z:/Z, general/harness/agy/rules/05-skill-usage.md")` |
+| **Extended Universal Rules & Architecture** | `Z:/Z, general/harness/agy/rules/00-general.md` | Deep workflow, dependency management, clean code principles, full invariants | `read_file("Z:/Z, general/harness/agy/rules/00-general.md")` |
 
 > **Skills On-Demand Principle:** Skills in `<skills>` are not inline in AGENTS.md. When a skill is relevant, consult its description and invoke `read_file` on its `SKILL.md` before execution.

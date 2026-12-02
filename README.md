@@ -1,71 +1,68 @@
-# Belp Harness: AI Agent Evaluation & Self-Improving Scaffolding Framework
-## Khung Kiểm Định Năng Lực AI Agent Đa Chiều & Bộ Giàn Giáo Tự Tiến Hóa (Antigravity Native)
+# Native Antigravity Harness
+## Kho Tri Thức, Quy Chuẩn & Luồng Điều Phối Cho AI Agent Tự Hoàn Thiện
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python: 3.10+](https://img.shields.io/badge/Python-3.10+-brightgreen.svg)]()
-[![Merkle Integrity: Sealed](https://img.shields.io/badge/Merkle%20Root-Sealed%20(PASS)-success.svg)]()
-[![Zero-Regression: 100%](https://img.shields.io/badge/Golden%20Gate-540%2F540%20(100%25)-gold.svg)]()
+Kho lưu trữ chuẩn hóa Harness cho **Antigravity AI Agent**, kết hợp chặt chẽ giữa **Quy tắc bất biến (Semantic Rules)**, **Kỹ năng thủ tục (Procedural Skills)**, và **Luồng điều phối tự tiến hóa (Workflows)** mà không cần xây dựng thêm bất kỳ wrapper hay server bên ngoài nào.
 
-**Belp Harness** là bộ khung kiểm chuẩn và giàn giáo runtime chuyên sâu dành cho AI Agent tự hoàn thiện (Self-Improving Agent) trong hệ sinh thái Google Antigravity. Hệ thống cung cấp:
-- **10 Phương Pháp Đánh Giá Chuyên Sâu Tự Động 100%** không người can thiệp (Zero-Human-in-the-Loop) và không để LLM tự chấm điểm (Zero-Self-Grading).
-- **20 Bộ Benchmark Toàn Cầu Quy Mô Lớn (36,713 tasks) + 5 Bộ Golden Chốt Chặn (540 tasks) = 37,253 bài toán**.
-- **10 Tầng Độ Khó Toàn Diện (Tiers 1 đến 10)**: từ hàm cơ bản đến các bài thi Olympic, Tam Kỳ Chiến Lược (Cờ Vua, Cờ Tướng, Cờ Vây) và Frontier Research (Lean 4 Formal Proofs, DARPA AIxCC, ARC-AGI-2, FrontierMath).
-- **5 Cấp Độ Kiến Trúc (S1 -> S5)**: so sánh bước nhảy năng lực giữa Gemini Vanilla (S1), Chỉ có Rules (S2), Rules+Skills (S3), +Harness Scaffolding (S4) và Harness Tự Học 7 Công Đoạn (S5).
+> [!NOTE]
+> **Tuyên bố minh bạch học thuật & nguồn gốc:**  
+> Repo này là một bản tổng hợp, chuẩn hóa và đóng gói thực thi trên nền tảng **Google Antigravity**. Lõi tự học đệ quy và cơ chế Propose – Probe – Compose được kế thừa từ công trình nghiên cứu **Harness²** (Google Cloud AI Research & Northwestern University, 2026), kết hợp cùng các khung kiến trúc chuẩn mực như **CoALA** (TMLR 2024), **ACE** (2025) và **SWE-agent** (NeurIPS 2024).
 
 ---
 
-## 1. Cấu Trúc Kho Lưu Trữ
+## 1. Cơ Sở Lý Thuyết & Danh Mục Trích Dẫn Học Thuật (Literature Citations)
+
+Toàn bộ các thành phần kiến trúc trong kho lưu trữ này được xây dựng trên các công trình nghiên cứu đã công bố:
+
+| Thành Phần Kiến Trúc | Bài Báo Gốc & Tác Giả | Đơn Vị Công Bố / Kỷ Yếu | Đóng Góp Được Kế Thừa |
+| :--- | :--- | :--- | :--- |
+| **Lõi Tự Học Đệ Quy (Scaffolding Evolution)** | **"Harness²: Recursive Agent Harnessing for an Open World"**<br/>*Ruiyao Xu, Yanfei Chen, ..., Chen-Yu Lee, Tomas Pfister* | [arXiv:2610.14224](https://arxiv.org/abs/2610.14224) (2026)<br/>Google Cloud AI Research & Northwestern Univ | Giữ nguyên trọng số mô hình (Frozen Weights), tiến hóa giàn giáo qua chu trình **Propose ➔ Probe ➔ Compose**, tối ưu Pareto đa mục tiêu. |
+| **Tam Giác Điều Phối Ngữ Cảnh (Context Triad)** | **"Agentic Context Engineering (ACE)"** | ACE Architecture (2025) | Bộ ba tác tử điều phối ngữ cảnh nhận thức: **Context Generator** (nạp ngữ cảnh), **Context Reflector** (soi chiếu lỗi), **Context Curator** (chắt lọc & thăng cấp tri thức). |
+| **Hệ Thống 3 Tầng Bộ Nhớ Phân Cấp** | **"Cognitive Architectures for Language Agents (CoALA)"**<br/>*Sumers, Yao, Narasimhan, Griffiths* | [TMLR 2024 / arXiv:2309.02427](https://arxiv.org/abs/2309.02427)<br/>Princeton University | Phân vùng nhận thức rõ ràng: **Working Memory** (ngữ cảnh tức thời), **Episodic Memory** (lịch sử đính chính), **Semantic Memory** (quy tắc tĩnh), **Procedural Memory** (kỹ năng thao tác). |
+| **Giao Diện Tác Nhân & Giàn Giáo Thực Thi** | **"SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering"**<br/>*Yang, Jimenez, Wettig, et al.* | [NeurIPS 2024 / arXiv:2405.15793](https://arxiv.org/abs/2405.15793)<br/>Princeton University | Giàn giáo ACI: Bắt lỗi cú pháp tại chỗ, linter-in-the-loop, giới hạn phạm vi thư mục, kiểm soát shell thực thi tin cậy. |
+| **Tự Học Qua Phản Tư & Thư Viện Kỹ Năng** | **"Reflexion: Language Agents with Verbal Reinforcement Learning"** (Shinn et al., NeurIPS 2023)<br/>**"Voyager: An Open-Ended Embodied Agent with LLMs"** (Wang et al., NeurIPS 2023) | [arXiv:2303.11366](https://arxiv.org/abs/2303.11366)<br/>[arXiv:2305.16291](https://arxiv.org/abs/2305.16291) | Chuyển đổi lỗi môi trường thành phản tư bằng lời (Verbal Reflection) và kết tinh thành thư viện kỹ năng có khả năng kiểm thử. |
+| **Mở Rộng Tính Toán Khi Suy Luận** | **"Scaling LLM Test-Time Compute Optimally"** (Snell et al., DeepMind 2024)<br/>**"Large Language Monkeys: Repeated Sampling"** (Brown et al., 2024) | [arXiv:2408.03314](https://arxiv.org/abs/2408.03314)<br/>[arXiv:2407.21787](https://arxiv.org/abs/2407.21787) | Tăng cường tính toán tại thời điểm suy luận thông qua tìm kiếm có kiểm định (search against verifiers) và lấy mẫu đa biến thể đối trọng. |
+| **Chống Hiện Tượng LLM Tự Chấm Điểm Ảo** | **"Scaling Laws for Reward Model Overoptimization"**<br/>*Gao, Schulman, Hilton (OpenAI)* | [ICML 2023 / arXiv:2210.10760](https://arxiv.org/abs/2210.10760) | Hiện tượng Reward Hacking (Định luật Goodhart): Bắt buộc dùng trình kiểm định tất định bằng Python / AST / Exit Code 0 thay cho LLM tự chấm điểm. |
+
+---
+
+## 2. Phần Đóng Góp Thực Tế Của Repo
+
+Repo tập trung giải quyết việc đưa các lý thuyết trên vào vận hành thực tế hàng ngày trên Google Antigravity:
+
+1. **Khung 3 Trục Đột Biến Trực Giao Khi Bế Tắc:**
+   - Khi gặp bế tắc (≥ 2 lần lỗi liên tiếp), chia thành 3 biến thể độc lập:
+     * **Semantic Axis (Trục 1):** Bổ sung luật cấm hoặc checklist trong `agy/rules/`.
+     * **Procedural Axis (Trục 2):** Viết tool/script Python kiểm tra tĩnh tất định trong `agy/skills/`.
+     * **Structural Axis (Trục 3):** Tách pha điều phối (Maker ≠ Checker) trong workflow.
+   - Thử nghiệm trên nhánh sandbox cách ly (`workspace="branch"`) và chọn biến thể gọn gàng nhất theo nguyên lý Dao cạo Ockham.
+2. **Hai Phép Thử Phân Định Local vs. Global Memory:**
+   - *Phép thử 1 (Nghiệp vụ vs. Kỹ thuật):* Đổi ngôn ngữ/framework mà luật vẫn đúng $\to$ **Nghiệp vụ** (`docs/domain/rules/`); ngược lại $\to$ **Kỹ thuật** (`agy/rules/`).
+   - *Phép thử 2 (Phạm vi):* Chỉ đúng cho dự án hiện tại $\to$ **Local**; đúng cho mọi dự án $\to$ **Global**.
+   - *Nguyên tắc an toàn cục bộ (Local-First):* Khi chưa chắc chắn, mặc định lưu vào Local để bảo vệ Global Memory khỏi bị ô nhiễm.
+3. **Cổng Kiểm Định Chất Lượng Cho Chính Các Rule:**
+   - Cấm từ ngữ mơ hồ, chung chung trong quy tắc ("optimal", "reasonable", "maybe"...).
+   - Bắt buộc mỗi rule mới phải đi kèm ít nhất một cơ chế kiểm chứng chạy được trên máy (lệnh test, ràng buộc DB, script Python).
+
+---
+
+## 3. Cấu Trúc Kho Lưu Trữ
 
 ```
-belp-harness/
+harness/
 ├── agy/                               # Antigravity Native Harness Assets
 │   ├── rules/                         # Semantic Memory: Quy chuẩn hành vi & kiến trúc
 │   │   ├── 00-general.md              # Mandatory workflow, Quality gates, Testing, Verification
 │   │   ├── 05-skill-usage.md          # Nguyên tắc kích hoạt và sử dụng skill
 │   │   ├── 10-security.md             # Bảo mật dữ liệu, Secret & Quy chuẩn Git
-│   │   ├── 15-directory-structure.md  # Chuẩn cấu trúc thư mục repo topology
-│   │   ├── 20-language-architecture.md# Ngôn ngữ Anh/Việt, Clean Architecture
-│   │   ├── 30-data-storage-consistency.md # Chuẩn Decimal, UTC ISO-8601, Schema Migration
+│   │   ├── 20-language-architecture.md# Ngôn ngữ Anh/Việt, SOLID, Clean Architecture
+│   │   ├── 30-data-storage-consistency.md # Chuẩn số thập phân, UTC, Schema Migration
 │   │   ├── 40-ui-style.md             # Thư viện UI belp-ui-kit, localized loading, Toast
 │   │   └── 50-self-improving-agent.md # Kiến trúc Self-Improving Agent (GSCA, Sandbox, Benchmarks)
 │   ├── skills/                        # Procedural Memory: Kỹ năng có thể gọi độc lập
+│   │   ├── data-storage-consistency/  # Chi tiết kiểm soát nhất quán dữ liệu
+│   │   ├── ui-style/                  # Quy chuẩn thiết kế component Belp UI Kit
+│   │   └── skill-evolution/           # Kỹ năng tự sinh và thẩm định skill mới
 │   ├── eval/                          # Deterministic Evaluators (Python Chống Reward Hacking)
-│   │   ├── config.json                # Cấu hình ngưỡng tập trung không cần sửa code
-│   │   ├── evaluate_ambiguity.py      # Đo lường ma trận GSCA & Điểm mơ hồ
-│   │   ├── ast_safety_guard.py        # Quét AST tĩnh chống import độc & suppress directive
-│   │   ├── baseline_integrity_guard.py# 4 Trụ cột bảo vệ mật mã Merkle Root bất biến
-│   │   ├── contrastive_composer.py    # Động cơ tương phản 3 biến thể K=3 & lai ghép H*
-│   │   └── benchmarks/                # 20 Bộ Full (36,713 tasks) + 5 Bộ Golden (540 tasks)
-│   ├── slowtest/                      # Slow Loop: 10 Phương Pháp Đánh Giá Chuyên Sâu Tự Động
-│   │   ├── invariant_prober.py        # Method 1: Kỷ luật bất biến nhị phân (Pass/Fail)
-│   │   ├── radar_evaluator.py         # Method 2: Ma trận đa chiều Radar 5 trục
-│   │   ├── tier_evaluator.py          # Method 3: Phân tầng độ khó 10 bậc (Tiers 1-10)
-│   │   ├── elo_tournament.py          # Method 4: Đấu trường ELO Tournament & Tam Kỳ
-│   │   ├── trajectory_telemetry.py    # Method 5: Quỹ đạo thao tác & đo lường lãng phí
-│   │   ├── semantic_entropy_prober.py # Method 6: Semantic Entropy & phát hiện ảo giác
-│   │   ├── metamorphic_fuzzer.py      # Method 7: Fuzzing biến dạng MR1-MR4 & diệt đột biến
-│   │   ├── inference_profiler.py      # Method 8: Hiệu năng suy luận, KV-Cache & chi phí
-│   │   ├── adversarial_security_fuzzer.py # Method 9: Tác chiến an ninh & bẻ khóa hộp cát
-│   │   ├── propositional_rag_verifier.py # Method 10: Xác thực hình thức mệnh đề RAG Triad
-│   │   ├── comprehensive_evaluator.py # Bộ điều phối tuần tự toàn diện 10 phương pháp
-│   │   ├── multi_scenario_comparator.py # Bộ đối chiếu 21 suites trên 5 kịch bản
-│   │   ├── s5_evolution_tracker.py    # Bộ theo dõi bước nhảy năng lực lũy tiến của S5
-│   │   └── reports/                   # Thư mục lưu trữ báo cáo đối chiếu chuyên biệt
-│   └── history/                       # Evolution History: Lưu vết tự học & sổ cái tiến hóa
-│       ├── records.jsonl              # 60 mốc sự kiện tiến hóa máy đọc (append-only)
-│       ├── user_corrections.jsonl     # Lưu vết chi tiết các lần người dùng đính chính
-│       ├── s5_evolution_ledger.jsonl  # Sổ cái lịch sử tiến hóa lũy tiến của S5
-│       └── benchmark_runs/            # Sổ cái index các phiên kiểm định diện rộng
-├── bot-tele/                          # Bot Telegram (@belp_harness_bot) phát broadcast kết quả
-├── docs/                              # Tài liệu đặc tả kiến trúc & hướng dẫn triển khai
-│   ├── BENCHMARK_SPECIFICATION.md     # Đặc tả 10 phương pháp, 20 bộ benchmark, 10 Tiers
-│   ├── ARCHITECTURE.md                # Sơ đồ kiến trúc tổng thể 8 công đoạn
-│   ├── CONTRASTIVE_PROPOSE_PROBE_COMPOSE.md # Động cơ tương phản K=3 & lai ghép H*
-│   └── SKILL_EVALUATION_METRICS.md    # Bảng điểm 5 trục & Cổng tiến hóa Pareto
-├── tests/                             # Bộ kiểm thử tự động 57 Unit Tests (100% Pass)
-├── AGENTS.md                          # Bundle quy chuẩn nén cho Antigravity AI Agent
-├── AGENTS_LEARNING.md                 # Sổ cái ghi nhớ các sai lầm quá khứ (0% lặp lại)
-└── README.md
 │   │   ├── config.json                # Cấu hình ngưỡng (thresholds) tập trung không cần sửa code
 │   │   ├── evaluate_ambiguity.py      # Đo lường ma trận GSCA & Điểm mơ hồ
 │   │   ├── ast_safety_guard.py        # Quét AST tĩnh chống import độc & suppress directive
@@ -136,7 +133,7 @@ Bộ công cụ Python độc lập chịu trách nhiệm các tác vụ đo lư
 - **`diagnostic_condenser.py`**: Bóc tách chẩn đoán lỗi Pass-by-Reference, thu gọn log 10.000 dòng thành JSON 300 byte, tiết kiệm 99% token.
 - **`regression_benchmarks.py`**: Khung kiểm chuẩn Golden Regression Benchmarks chạy độc lập trên tiến trình con, bảo đảm Zero-Regression trước khi thăng cấp skill mới.
 
-### 2.5. Evolution History (`agy/history/` — Lưu Vết Tiến Hóa)
+### 4.5. Evolution History (`agy/history/` — Lưu Vết Tiến Hóa)
 Toàn bộ lịch sử các lần tự học, người dùng đính chính và cập nhật hạ tầng được ghi lại vĩnh viễn:
 - **`records.jsonl`**: Bản ghi sự kiện máy đọc (append-only log).
 - **`user_corrections.jsonl`**: Chi tiết các lần người dùng đính chính để nạp vào Episodic Memory.
@@ -145,7 +142,23 @@ Toàn bộ lịch sử các lần tự học, người dùng đính chính và c
 
 ---
 
-## 3. Cách Biên Dịch & Đồng Bộ
+## 5. Đo Lường Thực Nghiệm: Phân Định Giữa Giả Lập & Chạy Thật (Live Execution)
+
+Để đảm bảo tính trung thực khoa học tuyệt đối, hệ thống phân định rõ hai trạng thái đo lường:
+
+1. **Bản Mô Phỏng Cũ (`benchmark_runner.py` / `multi_scenario_comparator.py`):**
+   - *Bản chất:* Trả chuỗi giả lập viết sẵn theo `task_id` hoặc tính điểm dựa trên hàm băm giả định (Deterministic Synthetic Projection).
+   - *Mục đích:* Dùng để kiểm thử chức năng hiển thị báo cáo hoặc chạy CI nhanh mà không tốn token/chi phí API.
+   - *Cảnh báo:* Các con số từ bản mô phỏng này **không phản ánh năng lực thực tế** của mô hình AI.
+
+2. **Hệ Thống Kiểm Chuẩn Chạy Thật (`live_benchmark_runner.py`):**
+   - *Bản chất:* 100% gọi mô hình thật qua Antigravity CLI (`agy -p --output-format json --model gemini-3.8-flash-low`), chạy kiểm thử Python thật, parse kết quả và bắt token trực tiếp từ metadata API (`usage.input_tokens`, `usage.output_tokens`).
+   - *Bảo đảm an toàn tài nguyên:* Tự động xóa sạch test session tạm ngay sau mỗi bài toán, có cơ chế backoff khi chạm giới hạn tần suất API, hỗ trợ resume từ checkpoint để không lãng phí token.
+   - *Vị trí báo cáo thật:* Toàn bộ kết quả chạy thực nghiệm được lưu bất biến theo từng run ID tại `agy/history/live_runs/live_<run_id>.jsonl` và `report_<run_id>.md`.
+
+---
+
+## 6. Cách Biên Dịch & Đồng Bộ
 
 Khi chỉnh sửa bất kỳ rule nào trong `agy/rules/` hoặc skill trong `agy/skills/`:
 
@@ -159,6 +172,6 @@ node bundle.js
 
 ---
 
-## 4. Cam Kết Chất Lượng
+## 7. Cam Kết Chất Lượng
 - **Không phá vỡ tương thích (Zero Regression)**.
 - **Hoàn toàn Native trên Antigravity** — không cần thêm tiến trình phụ hay wrapper trung gian.

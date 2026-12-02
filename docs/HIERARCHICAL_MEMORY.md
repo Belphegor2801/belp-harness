@@ -89,7 +89,7 @@ flowchart LR
   - `30-data-storage-consistency.md`: Số thực chính xác decimal, chuẩn thời gian UTC ISO-8601, optimistic locking.
   - `40-ui-style.md`: Thư viện `belp-ui-kit`, anti-inline-styles, localized skeleton loading.
   - `50-self-improving-agent.md`: Ma trận GSCA, vòng đời 5 pha tự tiến hóa.
-- **Biên dịch Bundle:** Chạy lệnh `node bundle.js` gom toàn bộ rule thành file duy nhất [`AGENTS.md`](file:///Z:/Z,%20general/harness/AGENTS.md) và đồng bộ sang `~/.gemini/AGENTS.md`.
+- **Biên dịch Bundle:** Chạy lệnh `node bundle.js` gom toàn bộ rule thành file duy nhất [`AGENTS.md`](../AGENTS.md) và đồng bộ sang `~/.gemini/AGENTS.md`.
 
 ### 3.3. Procedural Memory (Kho Kỹ Năng & Thủ Tục Thực Thi)
 - Tọa lạc tại thư mục `agy/skills/<skill-name>/`.
@@ -112,3 +112,20 @@ flowchart LR
 2. **Artifact Folding (Pass-by-Reference):**
    - Tài liệu dài hoặc log kiểm thử 10.000 dòng được lưu xuống đĩa.
    - Agent chỉ nạp con trỏ đường dẫn (`file:///path/to/doc.md`) kèm 3 dòng tóm tắt cần thiết vào context.
+
+---
+
+## 5. Nền Tảng Lý Thuyết & Trích Dẫn Học Thuật (Theoretical Foundations & Citations)
+
+Hệ thống phân tầng bộ nhớ trong Belp Harness hiện thực hóa trực tiếp các nguyên lý bộ nhớ nhận thức từ các bài báo khoa học chuẩn mực:
+
+1. **Sumers, Yao, Narasimhan, & Griffiths (2024)**:  
+   *"Cognitive Architectures for Language Agents (CoALA)"*, **Transactions on Machine Learning Research (TMLR)**.  
+   Link trích dẫn: [arXiv:2309.02427](https://arxiv.org/abs/2309.02427).  
+   *Đóng góp nền tảng:* Định nghĩa cấu trúc phân rã bộ nhớ của Language Agent thành **Working Memory** (bộ nhớ làm việc ngắn hạn), **Episodic Memory** (chuỗi tương tác và trải nghiệm quá khứ), **Semantic Memory** (tri thức sự kiện và quy tắc biểu diễn tĩnh), và **Procedural Memory** (tri thức kỹ năng hành động và công cụ có thể thực thi).
+2. **Packer, Fang, Shieh, Morrow, & Gonzalez (UC Berkeley, 2023)**:  
+   *"MemGPT: Towards LLMs as Operating Systems"*, [arXiv:2310.08560](https://arxiv.org/abs/2310.08560).  
+   *Đóng góp:* Kỹ thuật phân tầng bộ nhớ tương tự kiến trúc bộ nhớ ảo của hệ điều hành máy tính (OS Virtual Memory Paging), sử dụng con trỏ tham chiếu (Pass-by-Reference) để quản lý context window giới hạn mà không làm mất thông tin lịch sử.
+3. **Park, O'Brien, Cai, Morris, Liang, & Bernstein (Stanford University, UIST 2023)**:  
+   *"Generative Agents: Interactive Simulacra of Human Behavior"*, [arXiv:2304.03442](https://arxiv.org/abs/2304.03442).  
+   *Đóng góp:* Đề xuất cơ chế ghi nhận nhật ký (Memory Stream), tính điểm mức độ quan trọng (Importance Scoring) và quy trình phản tư định kỳ (Reflection) để chắt lọc bài học sâu từ các sự kiện rời rạc.

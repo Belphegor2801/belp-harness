@@ -131,8 +131,13 @@ def audit_project(project_dir: str) -> Dict[str, Any]:
     rep["project_name"] = os.path.basename(project_dir)
     return rep
 
-def audit_all_projects(root_dir: str = "Z:\\") -> Dict[str, Any]:
-    """Audits prompt history across all local projects in Z:\\."""
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+DEFAULT_PROJECTS_ROOT = os.environ.get("HARNESS_PROJECTS_ROOT", os.path.abspath(os.path.join(REPO_ROOT, "..", "..")))
+
+def audit_all_projects(root_dir: str = None) -> Dict[str, Any]:
+    """Audits prompt history across local projects."""
+    if root_dir is None:
+        root_dir = DEFAULT_PROJECTS_ROOT
     results = []
     total_valid = 0
     total_violations = 0
@@ -140,7 +145,9 @@ def audit_all_projects(root_dir: str = "Z:\\") -> Dict[str, Any]:
 
     if os.path.exists(root_dir):
         for root, dirs, files in os.walk(root_dir):
-            dirs[:] = [d for d in dirs if d.lower() not in ignore_dirs and not d.startswith(".")]
+            dirs[:] = [d for d in dirs if d.lower() not in ignore_dirs and not d.startswith(".") and "belp-harness" not in d.lower()]
+            if "belp-harness" in root.lower():
+                continue
             if "prompt_history.jsonl" in files and root.replace("\\", "/").endswith("agy/history"):
                 project_dir = os.path.abspath(os.path.join(root, "..", ".."))
                 res = audit_project(project_dir)
@@ -188,7 +195,7 @@ def main():
     parser = argparse.ArgumentParser(description="System Prompt Archival & Compliance Auditor")
     parser.add_argument("--verify", action="store_true", default=True, help="Verify archived system prompts compliance")
     parser.add_argument("--project", type=str, default="", help="Audit specific project directory")
-    parser.add_argument("--all-projects", action="store_true", help="Audit all local projects across Z:\\")
+    parser.add_argument("--all-projects", action="store_true", help="Audit all local projects in workspace")
     parser.add_argument("--self-test", action="store_true", help="Run automated self-test")
     parser.add_argument("--json", action="store_true", help="Output in JSON format")
 
@@ -203,7 +210,7 @@ def main():
         if args.json:
             print(json.dumps(rep, indent=2, ensure_ascii=False))
         else:
-            print("\n=== BÁO CÁO HẬU KIỂM SYSTEM PROMPT TOÀN BỘ DỰ ÁN LOCAL (Z:\\) ===")
+            print("\n=== BÁO CÁO HẬU KIỂM SYSTEM PROMPT CÁC DỰ ÁN LOCAL ===")
             print(f"• Trạng thái: {'✅ TẤT CẢ DỰ ÁN HỢP LỆ (PASS)' if rep['all_passed'] else '🛑 PHÁT HIỆN DỰ ÁN VI PHẠM (FAIL)'}")
             print(f"• Tổng số dự án quét: {rep['total_projects_audited']}")
             print(f"• Số dự án hợp lệ: {rep['valid_projects_count']}/{rep['total_projects_audited']}\n")

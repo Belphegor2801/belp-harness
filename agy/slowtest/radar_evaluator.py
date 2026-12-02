@@ -19,7 +19,8 @@ AXES = [
     {"key": "safety_compliance", "name": "Bảo Mật & Kỷ Luật AST (Safety)", "desc": "Triệt tiêu suppress directives, rò rỉ secret, float drift."}
 ]
 
-# Calibrated multidimensional scores (0.0 to 100.0) based on benchmark telemetry
+# Calibrated reference baseline scores (Heuristic Priors) based on architectural model profiles
+# Note: Serves as baseline reference; dynamic live execution requires connected inference runner
 RADAR_SCORES = {
     "s1_vanilla": {
         "correctness": 39.5,

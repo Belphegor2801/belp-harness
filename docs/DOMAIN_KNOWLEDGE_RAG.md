@@ -112,7 +112,7 @@ describe('Business Invariant: Fee Calculation Rules', () => {
   });
 });
 ```
-Từ thời điểm này, bất kỳ ai (kể cả một Agent khác) sửa code làm sai lệch logic này, bài test sẽ thất bại ngay tại [Công đoạn 05 (TDD)](file:///Z:/Z,%20general/harness/agy/workflows/05-implementation-tdd.md) $\rightarrow$ **Nghiệp vụ không bao giờ bị phai mờ (Zero Domain Amnesia)**.
+Từ thời điểm này, bất kỳ ai (kể cả một Agent khác) sửa code làm sai lệch logic này, bài test sẽ thất bại ngay tại [Công đoạn 05 (TDD)](../agy/workflows/05-implementation-tdd.md) $\rightarrow$ **Nghiệp vụ không bao giờ bị phai mờ (Zero Domain Amnesia)**.
 
 ---
 

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """
 multi_scenario_comparator.py - Multi-Scenario Benchmark Suite Comparator (13 Full Suites: 30,213 Tasks + 540 Golden)
-Evaluates 5 architectural tiers (S1 to S5):
+[CALIBRATED BENCHMARK PROJECTION ENGINE]
+Note: Evaluates architectural tiers (S1 to S5) via deterministic seed hashing against
+calibrated reference thresholds for pipeline testing and structural comparison modeling.
+Live LLM executions require live agent inference credentials.
   1. S1: Gemini Vanilla (No rules, no skills)
   2. S2: Rules Only (Micro-Kernel 5.7 KB Semantic Invariants)
   3. S3: Rules + Skills (Procedural Domain Memory)

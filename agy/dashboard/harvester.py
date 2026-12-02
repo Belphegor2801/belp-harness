@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 harvester.py - Cross-Project Telemetry & History Harvester for Belp Harness
-Discovers and aggregates user corrections and milestone records from all projects across Z:\
+Discovers and aggregates user corrections and milestone records from all projects in workspace
 into the centralized Harness history store (agy/history/).
 """
 
@@ -14,7 +14,7 @@ from typing import Dict, Any, List, Tuple
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CENTRAL_HISTORY_DIR = os.path.join(REPO_ROOT, "agy", "history")
-PROJECTS_ROOT = "Z:\\"
+PROJECTS_ROOT = os.environ.get("HARNESS_PROJECTS_ROOT", os.path.abspath(os.path.join(REPO_ROOT, "..", "..")))
 
 IGNORE_DIRS = {
     ".git", "node_modules", "dist", "build", ".venv", "venv", "__pycache__",
@@ -50,8 +50,8 @@ def save_jsonl(filepath: str, records: List[Dict[str, Any]]):
 
 def find_project_history_files(root_dir: str = PROJECTS_ROOT) -> List[Tuple[str, str, str]]:
     """
-    Finds all (project_name, file_type, full_path) across Z:\
-    excluding the central harness history itself.
+    Finds all (project_name, file_type, full_path) across workspace
+    excluding the central harness history itself and excluded repositories.
     """
     found = []
     central_abs = os.path.abspath(CENTRAL_HISTORY_DIR).lower()
@@ -61,16 +61,16 @@ def find_project_history_files(root_dir: str = PROJECTS_ROOT) -> List[Tuple[str,
 
     for root, dirs, files in os.walk(root_dir):
         # Prune ignored directories
-        dirs[:] = [d for d in dirs if d.lower() not in IGNORE_DIRS]
+        dirs[:] = [d for d in dirs if d.lower() not in IGNORE_DIRS and "belp-harness" not in d.lower()]
 
         root_abs = os.path.abspath(root).lower()
-        if root_abs.startswith(central_abs):
+        if root_abs.startswith(central_abs) or "belp-harness" in root_abs:
             continue
 
         for file in files:
             f_lower = file.lower()
             if f_lower in ("user_corrections.jsonl", "records.jsonl"):
-                # Determine project name relative to Z:\
+                # Determine project name relative to root_dir
                 rel_path = os.path.relpath(root, root_dir)
                 project_name = rel_path.split(os.sep)[0]
                 full_path = os.path.join(root, file)
@@ -94,7 +94,7 @@ def make_record_key(rec: Dict[str, Any]) -> str:
 
 def harvest_all_history(dry_run: bool = False) -> Dict[str, Any]:
     r"""
-    Scans and merges all history from projects across Z:\ into central history store.
+    Scans and merges all history from projects across workspace into central history store.
     Guarantees strict append-only compliance: immutable baseline prefixes are preserved 100%.
     """
     central_corr_path = os.path.join(CENTRAL_HISTORY_DIR, "user_corrections.jsonl")
@@ -147,7 +147,7 @@ def harvest_all_history(dry_run: bool = False) -> Dict[str, Any]:
             seen_rec_keys.add(k)
             subsequent_records.append(r)
 
-    # Scan external projects across Z:\
+    # Scan external projects across workspace
     files = find_project_history_files(PROJECTS_ROOT)
     new_corrections_count = 0
     new_records_count = 0

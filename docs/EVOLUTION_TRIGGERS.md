@@ -63,7 +63,7 @@ flowchart TD
 ---
 
 ### 🚨 Tín hiệu 1: Bẫy bế tắc cục bộ (Local Minimum Trap Gate)
-- **Đo lường định lượng:** Được Reflector giám sát trong [Công đoạn 05 (TDD)](file:///Z:/Z,%20general/harness/agy/workflows/05-implementation-tdd.md).
+- **Đo lường định lượng:** Được Reflector giám sát trong [Công đoạn 05 (TDD)](../agy/workflows/05-implementation-tdd.md).
 - **Ngưỡng kích hoạt:** Cấu hình tại `config.json` $\rightarrow$ `reflector.max_consecutive_errors_threshold: 3`.
 - **Logic hoạt động:**
   - Khi một bài unit test hoặc lệnh build thất bại 3 lần liên tiếp với cùng một bản chất lỗi:
@@ -94,7 +94,7 @@ flowchart TD
 
 ## 3. Đo Lường & Định Lượng Token Tiêu Thụ Tự Động (`token_tracker.py`)
 
-Hệ thống tích hợp công cụ đo lường token tự động [`agy/eval/token_tracker.py`](file:///Z:/Z,%20general/harness/agy/eval/token_tracker.py):
+Hệ thống tích hợp công cụ đo lường token tự động [`agy/eval/token_tracker.py`](../agy/eval/token_tracker.py):
 - **Bóc tách từ tệp transcript native:** Truy xuất `input_tokens`, `cache_read_tokens`, `output_tokens` của từng step từ `.system_generated/logs/transcript.jsonl`.
 - **Tỷ trọng thực tế:**
   - **Tự học nhẹ (Memory/Prompt Evolution):** Chiếm **~0.1% – 3%** tổng token (~1.500 – 4.000 tokens).
