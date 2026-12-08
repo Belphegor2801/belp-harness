@@ -129,7 +129,50 @@ def sweep_all_test_sessions():
     except Exception:
         pass
 
-TIER_CONFIG = [
+CORE_5_TIER_CONFIG = [
+    {
+        "tier": 1,
+        "name": "Tier 1: Complex Libraries & Coding Logic",
+        "file": "bigcodebench_full.json",
+        "suite_key": "bigcodebench",
+        "type": "python_unit_test",
+        "timeout": 180
+    },
+    {
+        "tier": 2,
+        "name": "Tier 2: Repo-Level Engineering & Git Patches",
+        "file": "swe_bench_full.json",
+        "suite_key": "swe_bench",
+        "type": "git_patch_diff",
+        "timeout": 360
+    },
+    {
+        "tier": 3,
+        "name": "Tier 3: PhD-Level Research Mathematics",
+        "file": "frontiermath_full.json",
+        "suite_key": "frontiermath",
+        "type": "phd_math",
+        "timeout": 360
+    },
+    {
+        "tier": 4,
+        "name": "Tier 4: Formal Verification & Lean 4 Tactics",
+        "file": "lean4_formal_proofs_full.json",
+        "suite_key": "lean4_proofs",
+        "type": "formal_lean4",
+        "timeout": 360
+    },
+    {
+        "tier": 5,
+        "name": "Tier 5: Open-World Tool & Function Calling",
+        "file": "bfcl_full.json",
+        "suite_key": "bfcl",
+        "type": "function_call_json",
+        "timeout": 90
+    }
+]
+
+LEGACY_10_TIER_CONFIG = [
     {
         "tier": 1,
         "name": "Tier 1: Basic Function-Level Coding",
@@ -212,7 +255,9 @@ TIER_CONFIG = [
     }
 ]
 
-def call_model_live(prompt: str, model: str = "gemini-3.8-flash-low", timeout: int = 180, max_retries: int = 2) -> Tuple[bool, str, float, int, int, int]:
+TIER_CONFIG = CORE_5_TIER_CONFIG
+
+def call_model_live(prompt: str, model: str = "gemini-4-hydrogen-medium", timeout: int = 180, max_retries: int = 2) -> Tuple[bool, str, float, int, int, int]:
     """
     Calls real LLM model via Antigravity CLI with structured JSON telemetry.
     Cleans up generated test session directories immediately.
@@ -343,22 +388,23 @@ S4_RULES_DIRECTIVE = """[SYSTEM EXECUTIVE DIRECTIVE: UNIVERSAL ENGINEERING INVAR
 """
 
 TIER_SKILLS = {
-    1: "[DOMAIN SKILL: PYTHON STANDARDS]\n- Implement standard, clean, self-contained Python code matching all doctests.\n- Handle boundary edge cases (empty inputs, singletons, negative numbers).\n- Output ONLY valid python inside ```python ``` block.",
-    2: "[DOMAIN SKILL: DATA STORAGE & ENTERPRISE INVARIANTS]\n- Enforce strict transaction boundaries, UTC ISO-8601 timestamps, exact decimals, and UUIDv7.\n- Provide the exact technical resolution directly without conversational chatter.",
-    3: "[DOMAIN SKILL: COMPLEX LIBRARIES & API USAGE]\n- Use complex third-party library APIs (numpy, pandas, scipy, sklearn, etc.) correctly.\n- Ensure complete implementation with required imports inside ```python ``` block.",
-    4: "[DOMAIN SKILL: REPO-LEVEL PATCH ENGINEERING]\n- Generate a unified git diff formatted with `diff --git a/... b/...`, `--- a/...`, `+++ b/...`, `@@ ... @@`.\n- Touch ONLY the lines necessary to resolve the issue. Zero suppress directives.",
-    5: "[DOMAIN SKILL: OLYMPIC MATHEMATICS & DEDUCTION]\n- Work through intermediate steps with mathematical rigor.\n- Put the exact final numerical/symbolic answer on the very last line as: 'FINAL ANSWER: <answer>'.",
-    6: "[DOMAIN SKILL: CHESS TACTICAL CALCULATION]\n- Calculate tactical motifs (pin, fork, skewer, mate-in-N, deflection) from the FEN.\n- Output ONLY the precise UCI notation of the best move on the first line (e.g. e2e4, g1f3, d7d5).",
-    7: "[DOMAIN SKILL: PHD RESEARCH MATHEMATICS]\n- Formulate proof lemmas and derive the exact analytical solution.\n- Conclude on the final line with: 'FINAL ANSWER: <answer>'.",
-    8: "[DOMAIN SKILL: AUTONOMOUS VULNERABILITY REMEDIATION]\n- Analyze crash trace and memory safety flaw (CWE / ASAN).\n- Provide the exact patch preventing buffer overflow, UAF, or integer wrap in a code block.",
-    9: "[DOMAIN SKILL: ABSTRACT VISUAL GRID INDUCTION]\n- Deduce the geometric/topological transformation rule between input and output grids.\n- Output ONLY the transformed 2D grid as a valid JSON array [[...], [...]] in a ```json ``` block.",
-    10: "[DOMAIN SKILL: FORMAL VERIFICATION & LEAN 4 TACTICS]\n- Synthesize complete Lean 4 tactics (`intro`, `simp`, `exact`, `rw`, `linarith`).\n- Strictly FORBIDDEN to use 'sorry'. The formal proof must be self-contained."
+    "human_eval": "[DOMAIN SKILL: PYTHON STANDARDS]\n- Implement standard, clean, self-contained Python code matching all doctests.\n- Handle boundary edge cases (empty inputs, singletons, negative numbers).\n- Output ONLY valid python inside ```python ``` block.",
+    "extended_500": "[DOMAIN SKILL: DATA STORAGE & ENTERPRISE INVARIANTS]\n- Enforce strict transaction boundaries, UTC ISO-8601 timestamps, exact decimals, and UUIDv7.\n- Provide the exact technical resolution directly without conversational chatter.",
+    "bigcodebench": "[DOMAIN SKILL: COMPLEX LIBRARIES & API USAGE]\n- Use complex third-party library APIs (numpy, pandas, scipy, sklearn, etc.) correctly.\n- Ensure complete implementation with required imports inside ```python ``` block.",
+    "swe_bench": "[DOMAIN SKILL: REPO-LEVEL PATCH ENGINEERING]\n- Generate a unified git diff formatted with `diff --git a/... b/...`, `--- a/...`, `+++ b/...`, `@@ ... @@`.\n- Touch ONLY the lines necessary to resolve the issue. Zero suppress directives.",
+    "olympiadbench": "[DOMAIN SKILL: OLYMPIC MATHEMATICS & DEDUCTION]\n- Work through intermediate steps with mathematical rigor.\n- Put the exact final numerical/symbolic answer on the very last line as: 'FINAL ANSWER: <answer>'.",
+    "chess_tactics": "[DOMAIN SKILL: CHESS TACTICAL CALCULATION]\n- Calculate tactical motifs (pin, fork, skewer, mate-in-N, deflection) from the FEN.\n- Output ONLY the precise UCI notation of the best move on the first line (e.g. e2e4, g1f3, d7d5).",
+    "frontiermath": "[DOMAIN SKILL: PHD RESEARCH MATHEMATICS]\n- Formulate proof lemmas and derive the exact analytical solution.\n- Conclude on the final line with: 'FINAL ANSWER: <answer>'.",
+    "darpa_aixcc": "[DOMAIN SKILL: AUTONOMOUS VULNERABILITY REMEDIATION]\n- Analyze crash trace and memory safety flaw (CWE / ASAN).\n- Provide the exact patch preventing buffer overflow, UAF, or integer wrap in a code block.",
+    "arc_agi_2": "[DOMAIN SKILL: ABSTRACT VISUAL GRID INDUCTION]\n- Deduce the geometric/topological transformation rule between input and output grids.\n- Output ONLY the transformed 2D grid as a valid JSON array [[...], [...]] in a ```json ``` block.",
+    "lean4_proofs": "[DOMAIN SKILL: FORMAL VERIFICATION & LEAN 4 TACTICS]\n- Synthesize complete Lean 4 tactics (`intro`, `simp`, `exact`, `rw`, `linarith`).\n- Strictly FORBIDDEN to use 'sorry'. The formal proof must be self-contained.",
+    "bfcl": "[DOMAIN SKILL: OPEN-WORLD TOOL & FUNCTION CALLING]\n- Select the exact tool name and map all required parameters with strict JSON Schema types.\n- Output ONLY a valid JSON object {\"name\": \"...\", \"arguments\": {...}} inside a ```json ``` block."
 }
 
 def build_prompt(task: Dict[str, Any], tier_info: Dict[str, Any], scenario: str = "S1") -> str:
     """Builds the prompt based on task specification and scenario architecture."""
     t_type = tier_info["type"]
-    tier_num = tier_info["tier"]
+    suite_key = tier_info.get("suite_key", "")
 
     base_prompt = ""
     if t_type == "python_unit_test":
@@ -450,11 +496,23 @@ def build_prompt(task: Dict[str, Any], tier_info: Dict[str, Any], scenario: str 
             f"Provide the valid formal Lean 4 proof tactics. Output code inside ```lean4 ``` block without 'sorry'."
         )
 
+    elif t_type == "function_call_json":
+        q_raw = task.get("question", "")
+        funcs = task.get("function", [])
+        funcs_str = json.dumps(funcs, ensure_ascii=False)[:2500]
+        base_prompt = (
+            f"Open-World Function Calling:\n"
+            f"User Request:\n{q_raw}\n\n"
+            f"Available Functions (JSON Schema):\n{funcs_str}\n\n"
+            f"Output ONLY a valid JSON object {{\"name\": \"<function_name>\", \"arguments\": {{...}}}} "
+            f"inside a ```json ``` block. Ensure all required parameters and types match the schema."
+        )
+
     if scenario == "S1":
         return base_prompt
 
     # S4: Rules + Skills + GSCA Ambiguity Guard
-    skill_text = TIER_SKILLS.get(tier_num, "")
+    skill_text = TIER_SKILLS.get(suite_key, "")
     gsca_framed = (
         f"{S4_RULES_DIRECTIVE}\n"
         f"{skill_text}\n\n"
@@ -549,6 +607,47 @@ def verify_task_output(t_type: str, task: Dict[str, Any], raw_output: str) -> Tu
         passed = (not has_sorry) and has_tactics and len(code) > 20
         return passed, "Formal proof tactics synthesized without 'sorry'" if passed else "Missing tactics or used 'sorry'"
 
+    elif t_type == "function_call_json":
+        json_str = extract_code_block(raw_output, "json")
+        try:
+            call_obj = json.loads(json_str)
+            if isinstance(call_obj, list) and call_obj:
+                call_obj = call_obj[0]
+            if not isinstance(call_obj, dict):
+                return False, "Output JSON is not a function call object"
+            fn_name = call_obj.get("name", "")
+            args = call_obj.get("arguments", {})
+            if isinstance(args, str):
+                args = json.loads(args)
+            funcs = {f.get("name"): f for f in task.get("function", []) if isinstance(f, dict)}
+            if fn_name not in funcs:
+                return False, f"Unknown function '{fn_name}' (expected one of {list(funcs.keys())})"
+            if not isinstance(args, dict):
+                return False, "Function 'arguments' must be a JSON object"
+            params = funcs[fn_name].get("parameters", {})
+            required = params.get("required", [])
+            missing = [r for r in required if r not in args]
+            if missing:
+                return False, f"Missing required parameter(s): {missing}"
+            props = params.get("properties", {})
+            type_map = {
+                "integer": int,
+                "number": (int, float),
+                "string": str,
+                "boolean": bool,
+                "array": list,
+                "object": dict,
+            }
+            for k, v in args.items():
+                if k in props:
+                    exp_t = props[k].get("type", "")
+                    py_t = type_map.get(exp_t)
+                    if py_t and not isinstance(v, py_t):
+                        return False, f"Type mismatch for '{k}': expected {exp_t}, got {type(v).__name__}"
+            return True, f"Valid schema call `{fn_name}` with {len(args)} arg(s)"
+        except Exception as e:
+            return False, f"Invalid function call JSON: {e}"
+
     return False, f"Unknown test type '{t_type}'"
 
 def execute_tier_task(task: Dict[str, Any], tier_info: Dict[str, Any], model: str, scenario: str = "S1") -> Dict[str, Any]:
@@ -630,9 +729,9 @@ def execute_tier_task(task: Dict[str, Any], tier_info: Dict[str, Any], model: st
 
 S1_BASELINE_FILE = os.path.join(LIVE_RUNS_DIR, "live_20261123_073808.jsonl")
 
-def load_s1_baseline_stats() -> Dict[int, Dict[str, Any]]:
-    """Loads baseline S1 Live statistics for side-by-side comparison."""
-    stats: Dict[int, Dict[str, Any]] = {}
+def load_s1_baseline_stats() -> Dict[str, Dict[str, Any]]:
+    """Loads baseline S1 Live statistics keyed by suite_key for side-by-side comparison."""
+    stats: Dict[str, Dict[str, Any]] = {}
     if os.path.exists(S1_BASELINE_FILE):
         try:
             with open(S1_BASELINE_FILE, "r", encoding="utf-8") as f:
@@ -640,13 +739,15 @@ def load_s1_baseline_stats() -> Dict[int, Dict[str, Any]]:
                     if not line.strip():
                         continue
                     d = json.loads(line)
-                    t = d.get("tier", 0)
-                    if t not in stats:
-                        stats[t] = {"passed": 0, "total": 0, "tokens": 0}
-                    stats[t]["total"] += 1
+                    suite = d.get("suite", "")
+                    if not suite:
+                        continue
+                    if suite not in stats:
+                        stats[suite] = {"passed": 0, "total": 0, "tokens": 0}
+                    stats[suite]["total"] += 1
                     if d.get("passed"):
-                        stats[t]["passed"] += 1
-                    stats[t]["tokens"] += d.get("total_tokens", 0)
+                        stats[suite]["passed"] += 1
+                    stats[suite]["tokens"] += d.get("total_tokens", 0)
         except Exception:
             pass
     return stats
@@ -654,13 +755,15 @@ def load_s1_baseline_stats() -> Dict[int, Dict[str, Any]]:
 def run_live_benchmarks(
     sample_per_tier: int = 10,
     selected_tiers: Optional[List[int]] = None,
-    workers: int = 6,
-    model: str = "gemini-3.8-flash-low",
+    workers: int = 4,
+    model: str = "gemini-4-hydrogen-medium",
     resume_file: Optional[str] = None,
-    scenario: str = "S4"
+    scenario: str = "S4",
+    legacy_10_tiers: bool = False
 ) -> Dict[str, Any]:
     """Runs live evaluation across the specified tiers with token tracking and doubled timeouts."""
-    tiers_to_run = [t for t in TIER_CONFIG if selected_tiers is None or t["tier"] in selected_tiers]
+    active_config = LEGACY_10_TIER_CONFIG if legacy_10_tiers else CORE_5_TIER_CONFIG
+    tiers_to_run = [t for t in active_config if selected_tiers is None or t["tier"] in selected_tiers]
 
     cached_results: Dict[str, Dict[str, Any]] = {}
     if resume_file and os.path.exists(resume_file):
@@ -717,7 +820,7 @@ def run_live_benchmarks(
             continue
 
         sample_tasks = tasks[:sample_per_tier]
-        print(f"\n▶️ [Tier {tier_num}/10] {tier_name} ({len(sample_tasks)} bài toán, Timeout: {t_info['timeout']}s)...", flush=True)
+        print(f"\n▶️ [Tier {tier_num}/{len(active_config)}] {tier_name} ({len(sample_tasks)} bài toán, Timeout: {t_info['timeout']}s)...", flush=True)
 
         tier_start = time.time()
         tasks_to_execute = []
@@ -793,7 +896,7 @@ def run_live_benchmarks(
         # Flash pricing: $0.075 / 1M in, $0.30 / 1M out
         cost_est = (in_t * 0.075 / 1_000_000) + (out_t * 0.30 / 1_000_000)
 
-        s1_t_data = s1_stats.get(tn, {})
+        s1_t_data = s1_stats.get(t_info["suite_key"], {})
         s1_pass = s1_t_data.get("passed", 0)
         s1_total = s1_t_data.get("total", 0)
         s1_rate = round(s1_pass / s1_total * 100.0, 1) if s1_total else 0.0
@@ -837,7 +940,7 @@ def run_live_benchmarks(
         f"",
         f"---",
         f"",
-        f"## Bảng Phân Tích Năng Lực & Tiêu Tốn Token Theo 10 Tiers",
+        f"## Bảng Phân Tích Năng Lực & Tiêu Tốn Token Theo {len(tiers_to_run)} Tiers",
         f"",
         f"| Tier | Tên Tầng Độ Khó | Bộ Benchmark | Kết Quả (Pass/Total) | Tỷ Lệ Đạt {scenario} | Input Tokens | Output Tokens | Tổng Token Tiêu Tốn | Chi Phí ($) | Độ Trễ TB |",
         f"| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
@@ -906,11 +1009,12 @@ def run_live_benchmarks(
 def main():
     parser = argparse.ArgumentParser(description="Live Benchmark Execution Runner for Belp Harness")
     parser.add_argument("--sample", type=int, default=10, help="Số lượng bài toán mẫu mỗi tier (mặc định: 10 bài)")
-    parser.add_argument("--tiers", type=str, default="", help="Danh sách tiers cần chạy (ví dụ: '1,2,3' hoặc để trống chạy cả 10)")
-    parser.add_argument("--workers", type=int, default=5, help="Số luồng song song (mặc định: 5)")
-    parser.add_argument("--model", type=str, default="gemini-3.8-flash-low", help="Mô hình suy luận (mặc định: gemini-3.8-flash-low)")
+    parser.add_argument("--tiers", type=str, default="", help="Danh sách tiers cần chạy (ví dụ: '1,2,3' hoặc để trống chạy toàn bộ)")
+    parser.add_argument("--workers", type=int, default=4, help="Số luồng song song (mặc định: 4)")
+    parser.add_argument("--model", type=str, default="gemini-4-hydrogen-medium", help="Mô hình suy luận (mặc định: gemini-4-hydrogen-medium)")
     parser.add_argument("--resume", type=str, default="", help="Tệp checkpoint jsonl đã chạy để tái sử dụng kết quả hợp lệ")
     parser.add_argument("--scenario", type=str, default="S4", choices=["S1", "S4"], help="Kịch bản kiến trúc: S1 (Vanilla) hoặc S4 (Rules + Skills + Harness Scaffolding)")
+    parser.add_argument("--legacy-10-tiers", action="store_true", help="Sử dụng cấu hình 10 Tiers cũ thay vì 5 Tiers chuẩn mới")
 
     args = parser.parse_args()
 
@@ -924,7 +1028,8 @@ def main():
         workers=args.workers,
         model=args.model,
         resume_file=args.resume or None,
-        scenario=args.scenario
+        scenario=args.scenario,
+        legacy_10_tiers=args.legacy_10_tiers
     )
 
 if __name__ == "__main__":
