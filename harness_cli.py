@@ -33,11 +33,20 @@ if DASHBOARD_DIR not in sys.path:
     sys.path.insert(0, DASHBOARD_DIR)
 
 def cmd_check(args):
-    """Run AST Safety Guard on target path (default: current working directory)."""
+    """Run AST Safety Guard and Code Quality Guard on target path (default: current working directory)."""
     from agy.eval.ast_safety_guard import check_target, load_ast_config
+    from agy.eval.code_quality_guard import scan_path as scan_code_quality
     target = os.path.abspath(args.path or os.getcwd())
     cfg = load_ast_config()
     violations = check_target(target, cfg)
+    cq_res = scan_code_quality(target)
+    for cq_v in cq_res.get("violations", []):
+        violations.append({
+            "type": cq_v.get("rule", "CODE_QUALITY"),
+            "file": cq_v.get("file", target),
+            "line": cq_v.get("line", 0),
+            "message": cq_v.get("message", "")
+        })
     if args.json:
         print(json.dumps(violations, indent=2, ensure_ascii=False))
     else:

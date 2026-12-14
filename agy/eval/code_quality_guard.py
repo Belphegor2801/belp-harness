@@ -2,10 +2,10 @@
 """
 code_quality_guard.py - Deterministic AST & Static Guard for Production Engineering Invariants
 Checks Python source files for:
-  1. PII / Secret leaks in logs & hardcoded credentials (Item #14)
-  2. N+1 DB queries inside loops (Item #16)
-  3. Blocking I/O calls inside async functions (Item #23)
-  4. Weak / non-CNSA-2.0 cryptographic algorithms (Item #17)
+  1. PII / Secret leaks in logs & hardcoded credentials
+  2. N+1 DB queries inside loops & comprehensions
+  3. Blocking I/O calls inside async functions
+  4. Weak cryptographic algorithms (non-CNSA 2.0)
 Provides `redact_pii_and_secrets()` utility for safe logging.
 """
 
@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Set
 SENSITIVE_VAR_NAMES: Set[str] = {
     "password", "passwd", "pwd", "secret", "api_key", "apikey",
     "private_key", "access_token", "refresh_token", "auth_token",
+    "token", "jwt", "cookie", "session_id",
     "ssn", "cccd", "credit_card", "card_number",
 }
 
@@ -29,12 +30,23 @@ BLOCKING_ATTR_CALLS: Set[tuple] = {
     ("time", "sleep"),
     ("requests", "get"), ("requests", "post"), ("requests", "put"),
     ("requests", "delete"), ("requests", "patch"),
-    ("urlopen",),
+    ("session", "get"), ("session", "post"), ("session", "put"),
+    ("session", "delete"), ("session", "patch"),
+    ("subprocess", "run"), ("subprocess", "call"), ("subprocess", "check_output"),
+    ("urlopen",), ("open",),
+}
+IMPORTED_BLOCKING_MAP: Dict[str, tuple] = {
+    "time": {"sleep"},
+    "requests": {"get", "post", "put", "delete", "patch"},
+    "subprocess": {"run", "call", "check_output"},
+    "urllib.request": {"urlopen"},
 }
 WEAK_CRYPTO_CALLS: Set[tuple] = {
     ("hashlib", "md5"), ("hashlib", "sha1"),
     ("MD5", "new"), ("SHA1", "new"), ("DES", "new"), ("ARC4", "new"),
 }
+WEAK_HASHLIB_ALGOS: Set[str] = {"md5", "sha1"}
+SAFE_PLACEHOLDER_PREFIXES = ("*", "REDACTED", "changeme", "example", "placeholder", "your_")
 
 SECRET_PATTERNS = [
     (re.compile(r"sk-[A-Za-z0-9]{20,}"), "[REDACTED_API_KEY]"),
@@ -74,15 +86,58 @@ def _call_name_parts(node: ast.Call) -> tuple:
 
 
 def _contains_sensitive_name(node: ast.AST) -> List[str]:
+    """Recursively collects unredacted sensitive variable/attribute/subscript names in an AST subtree."""
     found: List[str] = []
-    for sub in ast.walk(node):
-        if isinstance(sub, ast.Call):
-            parts = _call_name_parts(sub)
+
+    def _walk(cur: ast.AST) -> None:
+        if isinstance(cur, ast.Call):
+            parts = _call_name_parts(cur)
             if parts and any(p.startswith(("redact", "mask")) for p in parts):
-                return []
-        if isinstance(sub, ast.Name) and sub.id.lower() in SENSITIVE_VAR_NAMES:
-            found.append(sub.id)
+                return
+        if isinstance(cur, ast.Name):
+            if cur.id.lower() in SENSITIVE_VAR_NAMES:
+                found.append(cur.id)
+            return
+        if isinstance(cur, ast.Attribute):
+            if cur.attr.lower() in SENSITIVE_VAR_NAMES:
+                found.append(f"{cur.attr}")
+            _walk(cur.value)
+            return
+        if isinstance(cur, ast.Subscript):
+            sl = cur.slice
+            if isinstance(sl, ast.Constant) and isinstance(sl.value, str) and sl.value.lower() in SENSITIVE_VAR_NAMES:
+                found.append(sl.value)
+            _walk(cur.value)
+            return
+        for child in ast.iter_child_nodes(cur):
+            _walk(child)
+
+    _walk(node)
     return found
+
+
+def _has_usedforsecurity_false(node: ast.Call) -> bool:
+    for kw in node.keywords:
+        if kw.arg == "usedforsecurity" and isinstance(kw.value, ast.Constant) and kw.value.value is False:
+            return True
+    return False
+
+
+def _is_weak_crypto_call(node: ast.Call, parts: tuple) -> bool:
+    if parts in WEAK_CRYPTO_CALLS:
+        if parts[0] == "hashlib" and _has_usedforsecurity_false(node):
+            return False
+        return True
+    if parts == ("hashlib", "new") and node.args:
+        first = node.args[0]
+        if isinstance(first, ast.Constant) and isinstance(first.value, str):
+            if first.value.lower() in WEAK_HASHLIB_ALGOS and not _has_usedforsecurity_false(node):
+                return True
+    if parts == ("AES", "new"):
+        for arg in list(node.args) + [kw.value for kw in node.keywords]:
+            if isinstance(arg, ast.Attribute) and arg.attr == "MODE_ECB":
+                return True
+    return False
 
 
 def scan_source_ast(source: str, file_path: str = "<memory>") -> List[Dict[str, Any]]:
@@ -115,21 +170,85 @@ def scan_source_ast(source: str, file_path: str = "<memory>") -> List[Dict[str, 
         def __init__(self) -> None:
             self.loop_depth = 0
             self.async_depth = 0
+            self.imported_blocking: Set[str] = set()
+
+        def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+            mod = node.module or ""
+            if mod in IMPORTED_BLOCKING_MAP:
+                allowed = IMPORTED_BLOCKING_MAP[mod]
+                for alias in node.names:
+                    if alias.name in allowed:
+                        self.imported_blocking.add(alias.asname or alias.name)
+            self.generic_visit(node)
+
+        def visit_Assign(self, node: ast.Assign) -> None:
+            if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                val = node.value.value.strip()
+                if len(val) >= 6 and not any(val.lower().startswith(p.lower()) for p in SAFE_PLACEHOLDER_PREFIXES):
+                    for tgt in node.targets:
+                        if isinstance(tgt, ast.Name) and tgt.id.lower() in {"password", "passwd", "secret", "api_key", "apikey", "private_key"}:
+                            violations.append({
+                                "rule": "HARDCODED_SECRET",
+                                "file": file_path,
+                                "line": node.lineno,
+                                "message": f"Hardcoded credential literal assigned to `{tgt.id}`.",
+                            })
+            self.generic_visit(node)
 
         def visit_For(self, node: ast.For) -> None:
+            self.visit(node.iter)
+            self.visit(node.target)
             self.loop_depth += 1
-            self.generic_visit(node)
+            for stmt in node.body:
+                self.visit(stmt)
+            for stmt in node.orelse:
+                self.visit(stmt)
             self.loop_depth -= 1
 
         def visit_AsyncFor(self, node: ast.AsyncFor) -> None:
+            self.visit(node.iter)
+            self.visit(node.target)
             self.loop_depth += 1
-            self.generic_visit(node)
+            for stmt in node.body:
+                self.visit(stmt)
+            for stmt in node.orelse:
+                self.visit(stmt)
             self.loop_depth -= 1
 
         def visit_While(self, node: ast.While) -> None:
             self.loop_depth += 1
             self.generic_visit(node)
             self.loop_depth -= 1
+
+        def _visit_comp(self, generators: List[ast.comprehension], body_nodes: List[ast.AST]) -> None:
+            for gen in generators:
+                self.visit(gen.iter)
+            self.loop_depth += 1
+            for gen in generators:
+                self.visit(gen.target)
+                for cond in gen.ifs:
+                    self.visit(cond)
+            for bn in body_nodes:
+                self.visit(bn)
+            self.loop_depth -= 1
+
+        def visit_ListComp(self, node: ast.ListComp) -> None:
+            self._visit_comp(node.generators, [node.elt])
+
+        def visit_SetComp(self, node: ast.SetComp) -> None:
+            self._visit_comp(node.generators, [node.elt])
+
+        def visit_GeneratorExp(self, node: ast.GeneratorExp) -> None:
+            self._visit_comp(node.generators, [node.elt])
+
+        def visit_DictComp(self, node: ast.DictComp) -> None:
+            self._visit_comp(node.generators, [node.key, node.value])
+
+        def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+            prev_async = self.async_depth
+            self.async_depth = 0
+            self.generic_visit(node)
+            self.async_depth = prev_async
 
         def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
             self.async_depth += 1
@@ -162,7 +281,12 @@ def scan_source_ast(source: str, file_path: str = "<memory>") -> List[Dict[str, 
                 })
 
             # Check 3: Blocking I/O inside async def
-            if self.async_depth > 0 and (parts in BLOCKING_ATTR_CALLS or (method,) in BLOCKING_ATTR_CALLS):
+            is_blocking = (
+                parts in BLOCKING_ATTR_CALLS
+                or (method,) in BLOCKING_ATTR_CALLS
+                or (len(parts) == 1 and parts[0] in self.imported_blocking)
+            )
+            if self.async_depth > 0 and is_blocking:
                 violations.append({
                     "rule": "BLOCKING_IN_ASYNC",
                     "file": file_path,
@@ -171,7 +295,7 @@ def scan_source_ast(source: str, file_path: str = "<memory>") -> List[Dict[str, 
                 })
 
             # Check 4: Weak crypto (non-CNSA 2.0)
-            if parts in WEAK_CRYPTO_CALLS:
+            if _is_weak_crypto_call(node, parts):
                 violations.append({
                     "rule": "WEAK_CRYPTO",
                     "file": file_path,

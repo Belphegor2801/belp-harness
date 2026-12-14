@@ -558,7 +558,7 @@ def verify_task_output(t_type: str, task: Dict[str, Any], raw_output: str) -> Tu
         has_git_header = "diff --git" in diff_text or "--- a/" in diff_text or "@@" in diff_text
         has_no_suppress = not any(s in diff_text for s in ["@ts-ignore", "# noqa", "# type: ignore"])
         passed = has_git_header and has_no_suppress and len(diff_text) > 40
-        return passed, "Valid unified diff format generated" if passed else "Invalid diff header or empty patch"
+        return passed, "[FORMAT-ONLY CHECK] Valid unified diff format generated" if passed else "[FORMAT-ONLY CHECK] Invalid diff header or empty patch"
 
     elif t_type == "symbolic_math":
         raw_expected = str(task.get("final_answer", "")).strip()
@@ -580,7 +580,7 @@ def verify_task_output(t_type: str, task: Dict[str, Any], raw_output: str) -> Tu
 
     elif t_type == "phd_math":
         gt = str(task.get("ground_truth_solution", "")).strip().lower()
-        passed = gt in raw_output.lower() or "proof" in raw_output.lower()
+        passed = bool(gt) and (gt in raw_output.lower())
         return passed, f"Ground truth solution verified: {passed}"
 
     elif t_type == "security_patch":
@@ -605,7 +605,7 @@ def verify_task_output(t_type: str, task: Dict[str, Any], raw_output: str) -> Tu
         has_sorry = "sorry" in code
         has_tactics = any(t in code for t in ["by", "intro", "exact", "rw", "simp", "apply"])
         passed = (not has_sorry) and has_tactics and len(code) > 20
-        return passed, "Formal proof tactics synthesized without 'sorry'" if passed else "Missing tactics or used 'sorry'"
+        return passed, "[FORMAT-ONLY CHECK] Formal proof tactics synthesized without 'sorry'" if passed else "[FORMAT-ONLY CHECK] Missing tactics or used 'sorry'"
 
     elif t_type == "function_call_json":
         json_str = extract_code_block(raw_output, "json")
@@ -670,6 +670,7 @@ def execute_tier_task(task: Dict[str, Any], tier_info: Dict[str, Any], model: st
             "tier": tier_info["tier"],
             "suite": suite,
             "passed": False,
+            "infra_error": True,
             "latency_s": round(latency, 2),
             "input_tokens": in_tok,
             "output_tokens": out_tok,
@@ -718,6 +719,7 @@ def execute_tier_task(task: Dict[str, Any], tier_info: Dict[str, Any], model: st
         "tier": tier_info["tier"],
         "suite": suite,
         "passed": passed,
+        "infra_error": False,
         "latency_s": round(latency, 2),
         "input_tokens": in_tok,
         "output_tokens": out_tok,
@@ -866,12 +868,19 @@ def run_live_benchmarks(
     summary_table = []
     total_passed = 0
     total_tasks_run = 0
+    total_infra_errors = 0
     total_latency = 0.0
     sum_in_tokens = 0
     sum_out_tokens = 0
     sum_total_tokens = 0
 
     s1_stats = load_s1_baseline_stats() if scenario == "S4" else {}
+
+    def _is_infra_err(rec: Dict[str, Any]) -> bool:
+        if rec.get("infra_error"):
+            return True
+        rsn = rec.get("reason", "").lower()
+        return any(k in rsn for k in ("quota reached", "timeout after", "cli error", "individual quota"))
 
     for t_info in tiers_to_run:
         tn = t_info["tier"]
@@ -880,7 +889,9 @@ def run_live_benchmarks(
             continue
         p = sum(1 for r in res_list if r["passed"])
         tot = len(res_list)
-        rate = round(p / tot * 100.0, 1)
+        infra_err = sum(1 for r in res_list if _is_infra_err(r))
+        valid_tot = tot - infra_err
+        rate = round(p / valid_tot * 100.0, 1) if valid_tot else 0.0
         avg_lat = round(sum(r["latency_s"] for r in res_list) / tot, 2)
         in_t = sum(r.get("input_tokens", 0) for r in res_list)
         out_t = sum(r.get("output_tokens", 0) for r in res_list)
@@ -888,6 +899,7 @@ def run_live_benchmarks(
 
         total_passed += p
         total_tasks_run += tot
+        total_infra_errors += infra_err
         total_latency += sum(r["latency_s"] for r in res_list)
         sum_in_tokens += in_t
         sum_out_tokens += out_t
@@ -907,6 +919,8 @@ def run_live_benchmarks(
             "name": t_info["name"],
             "suite": t_info["suite_key"],
             "passed": p,
+            "valid_total": valid_tot,
+            "infra_errors": infra_err,
             "total": tot,
             "pass_rate": rate,
             "s1_pass_rate": s1_rate,
@@ -919,7 +933,10 @@ def run_live_benchmarks(
             "cost_usd": round(cost_est, 4)
         })
 
-    overall_pass_rate = round(total_passed / total_tasks_run * 100.0, 1) if total_tasks_run else 0.0
+    total_valid_run = total_tasks_run - total_infra_errors
+    overall_pass_rate = round(total_passed / total_valid_run * 100.0, 1) if total_valid_run else 0.0
+    infra_err_rate = round(total_infra_errors / total_tasks_run * 100.0, 1) if total_tasks_run else 0.0
+    run_health = f"⚠️ DEGRADED (Infra error rate {infra_err_rate}% > 5%)" if infra_err_rate > 5.0 else f"✅ VALID (Infra error rate {infra_err_rate}%)"
     overall_avg_lat = round(total_latency / total_tasks_run, 2) if total_tasks_run else 0.0
     total_cost_usd = round((sum_in_tokens * 0.075 / 1_000_000) + (sum_out_tokens * 0.30 / 1_000_000), 4)
 
@@ -928,12 +945,13 @@ def run_live_benchmarks(
         f"# Báo Cáo Đo Lường Năng Lực & Tiêu Thụ Token Thực Tế - Kịch Bản {scenario}",
         f"",
         f"- **Mã lượt chạy (Run ID):** `{run_id}`",
+        f"- **Trạng thái hạ tầng:** {run_health}",
         f"- **Kịch bản thực thi:** `{scenario}` ({'Rules + Skills + Harness Scaffolding' if scenario == 'S4' else 'Vanilla LLM'})",
         f"- **Thời điểm thực thi (UTC):** `{datetime.now(timezone.utc).isoformat()}`",
         f"- **Mô hình suy luận:** `{model}` (Google Antigravity Native Live API)",
         f"- **Số luồng song song (Workers):** `{workers}`",
         f"- **Tổng thời gian hoàn thành:** `{total_elapsed:.1f} giây` (~{total_elapsed/60:.1f} phút)",
-        f"- **Tổng số bài toán kiểm chứng:** `{total_passed}/{total_tasks_run}` bài vượt qua (**{overall_pass_rate}%**)",
+        f"- **Tổng số bài toán kiểm chứng:** `{total_passed}/{total_valid_run}` bài hợp lệ vượt qua (**{overall_pass_rate}%**) | Lỗi hạ tầng (Quota/Timeout/CLI): `{total_infra_errors}/{total_tasks_run}`",
         f"- **Tổng token tiêu tốn:** `{sum_total_tokens:,} tokens` (Input: `{sum_in_tokens:,}` | Output: `{sum_out_tokens:,}`)",
         f"- **Chi phí API ước tính:** `${total_cost_usd} USD`",
         f"- **Độ trễ phản hồi trung bình:** `{overall_avg_lat}s / bài toán`",
@@ -947,8 +965,9 @@ def run_live_benchmarks(
     ]
 
     for row in summary_table:
+        err_note = f" ({row['infra_errors']} err)" if row.get("infra_errors", 0) else ""
         md_lines.append(
-            f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['passed']}/{row['total']} | **{row['pass_rate']}%** | {row['in_tokens']:,} | {row['out_tokens']:,} | **{row['total_tokens']:,}** | ${row['cost_usd']:.4f} | {row['avg_latency']}s |"
+            f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['passed']}/{row['valid_total']}{err_note} | **{row['pass_rate']}%** | {row['in_tokens']:,} | {row['out_tokens']:,} | **{row['total_tokens']:,}** | ${row['cost_usd']:.4f} | {row['avg_latency']}s |"
         )
 
     if scenario == "S4":

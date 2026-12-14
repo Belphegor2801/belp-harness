@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "1.0.0",
   "description": "Immutable baselines manifest for deterministic anti-tampering verification",
-  "manifest_created_at": "2026-12-14T03:37:09.313837+00:00",
-  "merkle_root": "4aded4f9cc6dd44071d1265c1eba947398307cb5c1643255882e2f6a503bd9f8",
+  "manifest_created_at": "2026-12-14T03:46:48.320924+00:00",
+  "merkle_root": "ff4b318bc4660329ee9afc1a20713d9628a2bad3ec3cbb74fb481fef715ddfaa",
   "merkle_leaf_count": 130,
   "protected_files": {
     "agy/eval/ast_safety_guard.py": {
