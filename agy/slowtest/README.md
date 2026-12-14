@@ -68,3 +68,15 @@ Mỗi lần chạy slowtest, hệ thống tự động sinh ra:
 1. **`agy/slowtest/logs/latest_simulation.md`**: Bản tường thuật đầy đủ quá trình chạy, từ bước tiền kiểm tra, nạp dữ liệu, diễn giải mô phỏng từng bộ test, so sánh Before vs After, đo lường token, tới kiểm định Zero-Regression và phát sóng Telegram.
 2. **`agy/slowtest/logs/simulation_history.jsonl`**: Bản lưu vết máy đọc tuần tự cho các công cụ giám sát và telemetry.
 3. Đồng bộ với sổ cái **`agy/history/slow_loop_runs.jsonl`**.
+
+---
+
+## 5. Bộ Dữ Liệu Harness² (Tải ngoài & Giấy phép)
+
+Các tập dữ liệu đầy đủ và workspace đính kèm của Harness² không được commit vào repo (lưu tại `temp/harness2_datasets/`, đã được `.gitignore`):
+
+1. **WorkBuddy-Bench (`260` tasks):** `tencent/workbuddy-bench` trên HuggingFace (`wb-bench-{office,web,code,sec}-v1.0.tar.gz`) — tuân theo giấy phép của Tencent WorkBuddy-Bench.
+2. **JobBench (`128` tasks):** `JobBench/job-bench` trên HuggingFace (`dataset/` và `dataset_easy/`) — tuân theo giấy phép của JobBench.
+3. **Harvey LAB (`1,143` tasks):** Chỉ sử dụng khi có quyền truy cập và tuân thủ điều khoản cấp phép gốc của Harvey / Legal Agent Benchmark (không phân phối lại dữ liệu thô trong repo).
+
+Khi chạy đối chiếu `live_benchmark_runner.py --harness2 --rubric-judge`, bắt buộc truyền `--judge-model` **khác** `--model` để bảo đảm nguyên tắc không tự chấm bài.

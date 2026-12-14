@@ -15,7 +15,7 @@ import json
 import os
 import re
 import sys
-from typing import Any, Dict, List, Set
+from typing import Any, Dict, List, Optional, Set
 
 SENSITIVE_VAR_NAMES: Set[str] = {
     "password", "passwd", "pwd", "secret", "api_key", "apikey",

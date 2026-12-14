@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "1.0.0",
   "description": "Immutable baselines manifest for deterministic anti-tampering verification",
-  "manifest_created_at": "2026-12-14T04:41:51.835396+00:00",
-  "merkle_root": "0ca8ba0b6bd6e10a30dd97492d2a304afc5165c532fd15cb149c273851ca168f",
+  "manifest_created_at": "2026-12-14T09:03:43.524875+00:00",
+  "merkle_root": "ed289f57ed44829ab155bffc3c5c390abf8a37a56bdda7a32f216fbda540a088",
   "merkle_leaf_count": 126,
   "protected_files": {
     "agy/eval/ast_safety_guard.py": {
@@ -62,7 +62,7 @@
       "description": "Evolution milestone logger with token metrics attribution"
     },
     "agy/eval/code_quality_guard.py": {
-      "sha256": "1c57d6aa69deb3bfc5f0ee84ce078c74a74113c8da915938d05656a17fdd9fef",
+      "sha256": "e5e0c71f87929832935c83e55022706acfb0063ac97b750c29137504425e2219",
       "category": "evaluator_engine",
       "description": "Deterministic AST & static guard for PII, N+1, async blocking, weak crypto"
     },

@@ -951,6 +951,7 @@ def execute_tier_task(
 
     latency = 0.0
     in_tok = out_tok = tot_tok = 0
+    llm_calls = 0
 
     try:
         if scenario == "H2":
@@ -968,6 +969,7 @@ def execute_tier_task(
                     futs.append((s_name, k_pool.submit(call_model_live, p_k, model, tier_timeout, 2, sandbox)))
                 for s_name, fut in futs:
                     ok_k, out_k, lat_k, in_k, out_t_k, tot_k = fut.result()
+                    llm_calls += 1
                     latency += lat_k
                     in_tok += in_k
                     out_tok += out_t_k
@@ -982,6 +984,8 @@ def execute_tier_task(
                     "tier": tier_info["tier"],
                     "suite": suite,
                     "passed": False,
+                    "infra_error": True,
+                    "llm_calls": llm_calls,
                     "rubric_score": 0.0,
                     "latency_s": round(latency, 2),
                     "input_tokens": in_tok,
@@ -1008,6 +1012,7 @@ def execute_tier_task(
                 f"Provide the final composed response directly:"
             )
             ok_c, raw_output, lat_c, in_c, out_c, tot_c = call_model_live(compose_prompt, model=model, timeout=tier_timeout, cwd=sandbox)
+            llm_calls += 1
             latency += lat_c
             in_tok += in_c
             out_tok += out_c
@@ -1021,6 +1026,7 @@ def execute_tier_task(
             success, raw_output, latency, in_tok, out_tok, tot_tok = call_model_live(
                 prompt, model=model, timeout=tier_timeout, cwd=sandbox
             )
+            llm_calls += 1
 
         if not success:
             return {
@@ -1063,6 +1069,7 @@ def execute_tier_task(
                 succ_r, raw_r, lat_r, in_r, out_r, tot_r = call_model_live(
                     retry_prompt, model=model, timeout=tier_timeout, cwd=sandbox
                 )
+                llm_calls += 1
                 latency += lat_r
                 in_tok += in_r
                 out_tok += out_r
@@ -1101,6 +1108,7 @@ def execute_tier_task(
             succ2, raw2, lat2, in2, out2, tot2 = call_model_live(
                 reflection_prompt, model=model, timeout=tier_timeout, cwd=sandbox
             )
+            llm_calls += 1
             latency += lat2
             in_tok += in2
             out_tok += out2
@@ -1123,6 +1131,7 @@ def execute_tier_task(
                 else:
                     verif_msg = f"Failed after Turn 2: {msg2}"
 
+        format_only = str(verif_msg).startswith("[FORMAT-ONLY CHECK]")
         res_obj = {
             "task_id": tid,
             "tier": tier_info["tier"],
@@ -1130,6 +1139,8 @@ def execute_tier_task(
             "passed": passed,
             "infra_error": False,
             "judge_fallback": judge_fallback,
+            "format_only": format_only,
+            "llm_calls": llm_calls,
             "latency_s": round(latency, 2),
             "input_tokens": in_tok,
             "output_tokens": out_tok,
@@ -1155,7 +1166,7 @@ def _is_infra_err(rec: Dict[str, Any]) -> bool:
 
 
 def load_s1_baseline_stats(baseline_file: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
-    """Loads baseline S1 Live statistics keyed by suite_key, excluding infra errors from both numerator and denominator."""
+    """Loads baseline S1 Live statistics keyed by suite_key, excluding infra errors and tracking paired task map."""
     stats: Dict[str, Dict[str, Any]] = {}
     target_file = baseline_file or S1_BASELINE_FILE
     if os.path.exists(target_file):
@@ -1169,16 +1180,24 @@ def load_s1_baseline_stats(baseline_file: Optional[str] = None) -> Dict[str, Dic
                     if not suite:
                         continue
                     if suite not in stats:
-                        stats[suite] = {"passed": 0, "total": 0, "infra_errors": 0, "tokens": 0, "scores": []}
+                        stats[suite] = {"passed": 0, "total": 0, "infra_errors": 0, "total_raw": 0, "tokens": 0, "scores": [], "tasks": {}}
+                    stats[suite]["total_raw"] += 1
                     if _is_infra_err(d):
                         stats[suite]["infra_errors"] += 1
                         continue
                     stats[suite]["total"] += 1
-                    if d.get("passed"):
+                    tid = d.get("task_id", "")
+                    passed_flag = bool(d.get("passed"))
+                    if tid:
+                        stats[suite]["tasks"][tid] = passed_flag
+                    if passed_flag:
                         stats[suite]["passed"] += 1
                     stats[suite]["tokens"] += d.get("total_tokens", 0)
                     if "rubric_score" in d:
                         stats[suite]["scores"].append(float(d["rubric_score"]))
+            for s_data in stats.values():
+                raw_n = s_data["total_raw"]
+                s_data["degraded"] = (s_data["infra_errors"] / raw_n > 0.05) if raw_n else False
         except Exception as exc:
             print(f"⚠️ Lỗi đọc baseline {target_file}: {exc}", file=sys.stderr, flush=True)
     return stats
@@ -1330,9 +1349,13 @@ def run_live_benchmarks(
         infra_err = sum(1 for r in res_list if _is_infra_err(r))
         valid_res = [r for r in res_list if not _is_infra_err(r)]
         valid_tot = len(valid_res)
-        p = sum(1 for r in valid_res if r.get("passed"))
         fb_cnt = sum(1 for r in valid_res if r.get("judge_fallback") or str(r.get("reason", "")).startswith("[FALLBACK_KEYWORD]"))
-        rate = round(p / valid_tot * 100.0, 1) if valid_tot else 0.0
+        fmt_cnt = sum(1 for r in valid_res if r.get("format_only") or str(r.get("reason", "")).startswith("[FORMAT-ONLY CHECK]"))
+        exec_res = [r for r in valid_res if not (r.get("judge_fallback") or r.get("format_only") or str(r.get("reason", "")).startswith(("[FALLBACK_KEYWORD]", "[FORMAT-ONLY CHECK]")))]
+        p = sum(1 for r in exec_res if r.get("passed"))
+        exec_tot = len(exec_res)
+        rate = round(p / exec_tot * 100.0, 1) if exec_tot else 0.0
+        avg_calls = round(sum(r.get("llm_calls", 1) for r in valid_res) / valid_tot, 2) if valid_tot else 0.0
         avg_lat = round(sum(r["latency_s"] for r in res_list) / tot, 2)
         in_t = sum(r.get("input_tokens", 0) for r in res_list)
         out_t = sum(r.get("output_tokens", 0) for r in res_list)
@@ -1351,11 +1374,22 @@ def run_live_benchmarks(
         cost_est = (in_t * 0.075 / 1_000_000) + (out_t * 0.30 / 1_000_000)
 
         s1_t_data = s1_stats.get(t_info["suite_key"], {})
-        s1_pass = s1_t_data.get("passed", 0)
-        s1_total = s1_t_data.get("total", 0)
-        s1_rate = round(s1_pass / s1_total * 100.0, 1) if s1_total else 0.0
-        delta_gain = round(rate - s1_rate, 1)
-        scores = [float(r["rubric_score"]) for r in valid_res if "rubric_score" in r]
+        s1_tasks_map = s1_t_data.get("tasks", {})
+        curr_tasks_map = {r["task_id"]: bool(r.get("passed")) for r in exec_res if r.get("task_id")}
+        paired_ids = set(s1_tasks_map.keys()) & set(curr_tasks_map.keys())
+        if paired_ids:
+            s1_pass = sum(1 for tid in paired_ids if s1_tasks_map[tid])
+            s1_total = len(paired_ids)
+            curr_paired_pass = sum(1 for tid in paired_ids if curr_tasks_map[tid])
+            s1_rate = round(s1_pass / s1_total * 100.0, 1)
+            paired_curr_rate = round(curr_paired_pass / s1_total * 100.0, 1)
+            delta_gain = round(paired_curr_rate - s1_rate, 1)
+        else:
+            s1_pass = s1_t_data.get("passed", 0)
+            s1_total = s1_t_data.get("total", 0)
+            s1_rate = round(s1_pass / s1_total * 100.0, 1) if s1_total else 0.0
+            delta_gain = round(rate - s1_rate, 1)
+        scores = [float(r["rubric_score"]) for r in exec_res if "rubric_score" in r]
         mean_score = round(sum(scores) / len(scores), 1) if scores else None
         s1_scores = s1_t_data.get("scores", [])
         s1_mean_score = round(sum(s1_scores) / len(s1_scores), 1) if s1_scores else None
@@ -1365,13 +1399,18 @@ def run_live_benchmarks(
             "name": t_info["name"],
             "suite": t_info["suite_key"],
             "passed": p,
+            "exec_total": exec_tot,
             "valid_total": valid_tot,
             "infra_errors": infra_err,
             "fallbacks": fb_cnt,
+            "format_only": fmt_cnt,
+            "avg_calls": avg_calls,
             "total": tot,
             "pass_rate": rate,
             "mean_score": mean_score,
             "s1_pass_rate": s1_rate,
+            "s1_degraded": s1_t_data.get("degraded", False),
+            "paired_count": len(paired_ids),
             "s1_mean_score": s1_mean_score,
             "delta_gain": delta_gain,
             "avg_latency": avg_lat,
@@ -1432,14 +1471,15 @@ def run_live_benchmarks(
         f"",
         f"## Bảng Phân Tích Năng Lực & Tiêu Tốn Token Theo {len(tiers_to_run)} Tiers",
         f"",
-        f"| Tier | Tên Tầng Độ Khó | Bộ Benchmark | Kết Quả (Pass/Valid) | Lỗi Hạ Tầng | Fallback | Tỷ Lệ Đạt {scenario} | Tổng Token | Chi Phí ($) | Độ Trễ TB |",
-        f"| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
+        f"| Tier | Tên Tầng Độ Khó | Bộ Benchmark | Kết Quả (Pass/Exec) | Calls/Task | Lỗi Hạ Tầng | Fallback/Fmt | Tỷ Lệ Đạt {scenario} | Tổng Token | Chi Phí ($) | Độ Trễ TB |",
+        f"| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
     ]
 
     for row in summary_table:
         score_str = f" (Mean: {row['mean_score']}%)" if row.get("mean_score") is not None else ""
+        rate_disp = f"**{row['pass_rate']}%{score_str}**" if row["exec_total"] else "*(Format-Only)*"
         md_lines.append(
-            f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['passed']}/{row['valid_total']} | {row['infra_errors']} | {row['fallbacks']} | **{row['pass_rate']}%{score_str}** | **{row['total_tokens']:,}** | ${row['cost_usd']:.4f} | {row['avg_latency']}s |"
+            f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['passed']}/{row['exec_total']} | {row['avg_calls']} | {row['infra_errors']} | {row['fallbacks']}/{row['format_only']} | {rate_disp} | **{row['total_tokens']:,}** | ${row['cost_usd']:.4f} | {row['avg_latency']}s |"
         )
 
     if scenario in ("S4", "H2"):

@@ -48,4 +48,10 @@ link "$BUNDLE" "$HOME/.gemini/AGENTS.md"
 # 3. Codex global instructions (~/.codex)
 link "$BUNDLE" "$HOME/.codex/AGENTS.md"
 
+# 4. Enable repository pre-commit hooks (.githooks)
+if [ -d "$REPO_DIR/.git" ] && [ -d "$REPO_DIR/.githooks" ]; then
+  git -C "$REPO_DIR" config core.hooksPath .githooks
+  echo "Configured git core.hooksPath=.githooks"
+fi
+
 echo "Done."

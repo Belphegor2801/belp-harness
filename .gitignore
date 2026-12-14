@@ -28,6 +28,7 @@ venv/
 *.log
 scratch/
 tmp/
+temp/
 bot-tele/subscribers.json
 
 # Learning History & Execution Telemetry (User Prompts, Corrections, Simulation Traces)
