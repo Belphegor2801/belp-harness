@@ -80,6 +80,30 @@ class TestCodeQualityGuard(unittest.TestCase):
         v = scan_source_ast(code)
         self.assertEqual([x["rule"] for x in v], ["BLOCKING_IN_ASYNC"])
 
+    def test_allow_aiofiles_open_aiohttp_session_while_walrus_and_nlp_token(self):
+        code = (
+            "async def f(session, cur):\n"
+            "    async with aiofiles.open('a.txt') as fp:\n"
+            "        pass\n"
+            "    async with session.get('https://example.com') as resp:\n"
+            "        pass\n"
+            "    while row := cur.fetchone():\n"
+            "        print(token)\n"
+        )
+        v = scan_source_ast(code)
+        self.assertEqual(v, [])
+
+    def test_detect_hardcoded_secret_variants(self):
+        code = (
+            "class C:\n"
+            "    def __init__(self):\n"
+            "        self.password = 'real_secret_123'\n"
+            "api_key: str = 'my_live_key_999'\n"
+            "cfg = {'secret': 'top_secret_val'}\n"
+        )
+        v = scan_source_ast(code)
+        self.assertEqual([x["rule"] for x in v], ["HARDCODED_SECRET", "HARDCODED_SECRET", "HARDCODED_SECRET"])
+
 
 if __name__ == "__main__":
     unittest.main()

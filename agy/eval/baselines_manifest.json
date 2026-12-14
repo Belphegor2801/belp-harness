@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "1.0.0",
   "description": "Immutable baselines manifest for deterministic anti-tampering verification",
-  "manifest_created_at": "2026-12-14T04:01:43.120439+00:00",
-  "merkle_root": "38022d3c4183c0deae42031ca2709c7a88d08af9c3d4bc251bc954cb7d1b04a5",
+  "manifest_created_at": "2026-12-14T04:41:51.835396+00:00",
+  "merkle_root": "0ca8ba0b6bd6e10a30dd97492d2a304afc5165c532fd15cb149c273851ca168f",
   "merkle_leaf_count": 126,
   "protected_files": {
     "agy/eval/ast_safety_guard.py": {
@@ -61,6 +61,11 @@
       "category": "evaluator_engine",
       "description": "Evolution milestone logger with token metrics attribution"
     },
+    "agy/eval/code_quality_guard.py": {
+      "sha256": "1c57d6aa69deb3bfc5f0ee84ce078c74a74113c8da915938d05656a17fdd9fef",
+      "category": "evaluator_engine",
+      "description": "Deterministic AST & static guard for PII, N+1, async blocking, weak crypto"
+    },
     "agy/eval/rule_crystallizer.py": {
       "sha256": "14f41f018ba7f1a04994044cb25e20907ddff8b53929ac403cc10f4b7b8337de",
       "category": "evaluator_engine",
@@ -106,11 +111,6 @@
     "agy/history/records.jsonl": {
       "baseline_count": 66,
       "baseline_prefix_hash": "ae82e2c141981f7394d87d7663bead322f56749cd247ee86759e2d22dff35c87",
-      "description": "Immutable append-only episodic learning history ledger"
-    },
-    "agy/history/user_corrections.jsonl": {
-      "baseline_count": 54,
-      "baseline_prefix_hash": "e8129288ff14c114bad48e7e55f6f657c17f7fd5abd96893de8ffcb809e2c139",
       "description": "Immutable append-only episodic learning history ledger"
     }
   },

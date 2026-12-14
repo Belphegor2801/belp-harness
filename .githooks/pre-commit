@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -e
+python harness_cli.py check .
+python agy/eval/rule_evaluator.py --all
+python -m pytest -q tests/unit

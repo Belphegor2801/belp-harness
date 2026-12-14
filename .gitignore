@@ -34,6 +34,8 @@ bot-tele/subscribers.json
 agy/slowtest/logs/
 slowtest/logs/
 *.jsonl
+!agy/history/records.jsonl
+!agy/history/prompt_history.jsonl
 
 # Local Device & Environment Configuration
 config.json

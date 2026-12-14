@@ -1,0 +1,27 @@
+name: Belp Harness CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python -m pip install pytest
+      - name: Run AST & Code Quality Guards
+        run: python harness_cli.py check .
+      - name: Run Rule & Skill Evaluators
+        run: |
+          python agy/eval/rule_evaluator.py --all
+          python agy/eval/skill_evaluator.py --all
+      - name: Run Baseline Integrity Guard
+        run: python agy/eval/baseline_integrity_guard.py --verify
+      - name: Run Unit Tests
+        run: python -m pytest -q tests/unit

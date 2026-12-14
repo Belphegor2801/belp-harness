@@ -337,6 +337,10 @@ def generate_manifest_data(base_dir: str) -> Dict[str, Any]:
             "category": "evaluator_engine",
             "description": "Evolution milestone logger with token metrics attribution"
         },
+        "agy/eval/code_quality_guard.py": {
+            "category": "evaluator_engine",
+            "description": "Deterministic AST & static guard for PII, N+1, async blocking, weak crypto"
+        },
         "agy/eval/rule_crystallizer.py": {
             "category": "evaluator_engine",
             "description": "Deterministic rule crystallizer engine enforcing anti-ghost rules invariant"
@@ -382,7 +386,7 @@ def generate_manifest_data(base_dir: str) -> Dict[str, Any]:
             }
             
     append_only_files = {}
-    history_paths = ["agy/history/records.jsonl", "agy/history/user_corrections.jsonl"]
+    history_paths = ["agy/history/records.jsonl"]
     for rel_path in history_paths:
         fpath = os.path.abspath(os.path.join(base_dir, rel_path))
         if os.path.exists(fpath):

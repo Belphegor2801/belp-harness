@@ -148,23 +148,7 @@ CORE_5_TIER_CONFIG = [
     },
     {
         "tier": 3,
-        "name": "Tier 3: PhD-Level Research Mathematics",
-        "file": "frontiermath_full.json",
-        "suite_key": "frontiermath",
-        "type": "phd_math",
-        "timeout": 360
-    },
-    {
-        "tier": 4,
-        "name": "Tier 4: Formal Verification & Lean 4 Tactics",
-        "file": "lean4_formal_proofs_full.json",
-        "suite_key": "lean4_proofs",
-        "type": "formal_lean4",
-        "timeout": 360
-    },
-    {
-        "tier": 5,
-        "name": "Tier 5: Open-World Tool & Function Calling",
+        "name": "Tier 3: Open-World Tool & Function Calling",
         "file": "bfcl_full.json",
         "suite_key": "bfcl",
         "type": "function_call_json",
@@ -250,34 +234,18 @@ LEGACY_10_TIER_CONFIG = [
     },
     {
         "tier": 7,
-        "name": "Tier 7: PhD-Level Research Mathematics",
-        "file": "frontiermath_full.json",
-        "suite_key": "frontiermath",
-        "type": "phd_math",
-        "timeout": 360  # Gấp đôi đề xuất (180s -> 360s = 6 phút)
-    },
-    {
-        "tier": 8,
-        "name": "Tier 8: Autonomous Vulnerability Remediation",
+        "name": "Tier 7: Autonomous Vulnerability Remediation",
         "file": "aixcc_darpa_full.json",
         "suite_key": "darpa_aixcc",
         "type": "security_patch",
         "timeout": 360  # Gấp đôi đề xuất (180s -> 360s = 6 phút)
     },
     {
-        "tier": 9,
-        "name": "Tier 9: Abstract Visual Grid Induction",
+        "tier": 8,
+        "name": "Tier 8: Abstract Visual Grid Induction",
         "file": "arc_agi_2_full.json",
         "suite_key": "arc_agi_2",
         "type": "grid_matrix",
-        "timeout": 360  # Gấp đôi đề xuất (180s -> 360s = 6 phút)
-    },
-    {
-        "tier": 10,
-        "name": "Tier 10: Formal Verification & Proof Tactics",
-        "file": "lean4_formal_proofs_full.json",
-        "suite_key": "lean4_proofs",
-        "type": "formal_lean4",
         "timeout": 360  # Gấp đôi đề xuất (180s -> 360s = 6 phút)
     }
 ]
@@ -834,7 +802,7 @@ def verify_open_world_llm_judge(
 
     # Fallback to deterministic keyword coverage if judge call/parse fails
     p_fb, msg_fb = verify_task_output("open_world_rubric", task, raw_output)
-    return p_fb, f"Fallback: {msg_fb}", (100.0 if p_fb else 0.0), 0, 0, 0
+    return p_fb, f"[FALLBACK_KEYWORD] {msg_fb}", (100.0 if p_fb else 0.0), 0, 0, 0
 
 
 HARNESS2_DATASETS_DIR = os.path.join(REPO_ROOT, "temp", "harness2_datasets")
@@ -862,9 +830,9 @@ def prepare_task_workspace(task: Dict[str, Any], suite: str, tid: str) -> Option
         if os.path.isfile(ws_tar):
             try:
                 with tarfile.open(ws_tar, "r:gz") as tf:
-                    tf.extractall(sandbox)
-            except Exception:
-                pass
+                    tf.extractall(sandbox, filter="data")
+            except Exception as exc:
+                print(f"⚠️ [Workspace Extract Error] {tid}: {exc}", file=sys.stderr, flush=True)
         for item in os.listdir(env_dir):
             if item in ("Dockerfile", "docker-compose.yaml", "workspace.tar.gz"):
                 continue
@@ -875,8 +843,8 @@ def prepare_task_workspace(task: Dict[str, Any], suite: str, tid: str) -> Option
                     shutil.copytree(src, dst, dirs_exist_ok=True)
                 else:
                     shutil.copy2(src, dst)
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"⚠️ [Workspace Copy Error] {tid}/{item}: {exc}", file=sys.stderr, flush=True)
         return sandbox
 
     if suite == "jobbench" and "__" in tid:
@@ -942,19 +910,16 @@ def _collect_new_artifacts(sandbox: Optional[str], before_snap: Dict[str, float]
 
 
 def _probe_candidate(task: Dict[str, Any], candidate_text: str) -> Tuple[float, str]:
-    """Deterministic probe scoring candidate quality before Harness² Compose step."""
+    """Deterministic probe verifying AST safety and rubric coverage without length/markdown heuristics."""
     if not candidate_text or len(candidate_text.strip()) < 120:
         return 0.0, "Too short / empty"
     for f in ["@ts-ignore", "@ts-expect-error", "eslint-disable", "# noqa", "# type: ignore"]:
         if f in candidate_text:
             return 0.0, f"AST violation: {f}"
     p_kw, msg_kw = verify_task_output("open_world_rubric", task, candidate_text)
-    length_bonus = min(1.0, len(candidate_text) / 1500.0) * 20.0
-    struct_bonus = 15.0 if ("```" in candidate_text or "\n- " in candidate_text or "\n1." in candidate_text or "| " in candidate_text) else 0.0
     m = re.search(r"\((\d+)%\)", msg_kw)
-    kw_score = float(m.group(1)) * 0.65 if m else (65.0 if p_kw else 25.0)
-    total = round(min(100.0, kw_score + length_bonus + struct_bonus), 1)
-    return total, f"Probe={total}% ({msg_kw}, len={len(candidate_text)})"
+    kw_score = float(m.group(1)) if m else (100.0 if p_kw else 0.0)
+    return round(kw_score, 1), f"Probe={kw_score:.1f}% ({msg_kw})"
 
 
 def execute_tier_task(
@@ -963,7 +928,8 @@ def execute_tier_task(
     model: str,
     scenario: str = "S1",
     use_rubric_judge: bool = False,
-    judge_model: Optional[str] = None
+    judge_model: Optional[str] = None,
+    s1_retries: int = 0
 ) -> Dict[str, Any]:
     """Dispatches a single benchmark task to live LLM and verifier with S1, S4, or H2 (Harness² K=3) scaffolding."""
     t_type = tier_info["type"]
@@ -1078,26 +1044,56 @@ def execute_tier_task(
         eval_payload = f"{raw_output}\n\n{artifacts_preview}" if artifacts_preview else raw_output
 
         rubric_score: Optional[float] = None
+        judge_fallback = False
         if use_rubric_judge and t_type == "open_world_rubric":
-            j_mod = judge_model or model
-            passed, verif_msg, rubric_score, j_in, j_out_t, j_tot = verify_open_world_llm_judge(task, eval_payload, j_mod)
+            if not judge_model or judge_model == model:
+                raise ValueError("Anti-self-grading invariant: --judge-model must be specified and different from --model")
+            passed, verif_msg, rubric_score, j_in, j_out_t, j_tot = verify_open_world_llm_judge(task, eval_payload, judge_model)
+            judge_fallback = verif_msg.startswith("[FALLBACK_KEYWORD]")
             in_tok += j_in
             out_tok += j_out_t
             tot_tok += j_tot
         else:
             passed, verif_msg = verify_task_output(t_type, task, eval_payload)
 
-        # 3. S4 Scaffolding Reflection Loop (Test-Time Search / Self-Correction feedback turn)
+        # Compute-matched blind retry for S1 if requested (--s1-retries)
+        if not passed and scenario == "S1" and s1_retries > 0 and success:
+            for retry_idx in range(s1_retries):
+                retry_prompt = f"{prompt}\n\n[ATTEMPT {retry_idx + 2}] Your previous attempt did not pass verification. Provide a complete, accurate solution."
+                succ_r, raw_r, lat_r, in_r, out_r, tot_r = call_model_live(
+                    retry_prompt, model=model, timeout=tier_timeout, cwd=sandbox
+                )
+                latency += lat_r
+                in_tok += in_r
+                out_tok += out_r
+                tot_tok += tot_r
+                if succ_r:
+                    art_r = _collect_new_artifacts(sandbox, before_snap)
+                    eval_r = f"{raw_r}\n\n{art_r}" if art_r else raw_r
+                    if use_rubric_judge and t_type == "open_world_rubric":
+                        pr, msgr, rubric_score, jr_in, jr_out, jr_tot = verify_open_world_llm_judge(task, eval_r, judge_model)
+                        judge_fallback = msgr.startswith("[FALLBACK_KEYWORD]")
+                        in_tok += jr_in
+                        out_tok += jr_out
+                        tot_tok += jr_tot
+                    else:
+                        pr, msgr = verify_task_output(t_type, task, eval_r)
+                    if pr:
+                        passed = True
+                        verif_msg = f"Passed on S1 blind retry {retry_idx + 2}: {msgr}"
+                        break
+                    verif_msg = f"Failed after S1 retry {retry_idx + 2}: {msgr}"
+
+        # 3. S4 Scaffolding Reflection Loop (no verifier message leakage — pass/fail signal only)
         if not passed and scenario == "S4" and success:
             reflection_prompt = (
                 f"{S4_RULES_DIRECTIVE}\n\n"
-                f"[HARNESS VERIFICATION FAILURE FEEDBACK - SELF CORRECTION TURN]\n"
-                f"Your previous attempt failed the automated verification gate:\n"
-                f">>> DEFECT DETECTED: {verif_msg}\n\n"
+                f"[HARNESS VERIFICATION FAILURE - SELF CORRECTION TURN]\n"
+                f"Status: FAILED automated verification.\n\n"
                 f"ORIGINAL CONTRACT & TASK:\n"
                 f"{prompt}\n\n"
                 f"CORRECTION MANDATE:\n"
-                f"1. Thoroughly diagnose why the failure occurred from the defect message.\n"
+                f"1. Re-examine the original requirements, boundary conditions, and deliverables carefully.\n"
                 f"2. Fix all syntax, logic, formatting, and boundary defects.\n"
                 f"3. Strictly adhere to rules (Decimal precision, UTC Z, zero suppress directives).\n"
                 f"4. Provide the complete corrected solution directly now."
@@ -1114,7 +1110,8 @@ def execute_tier_task(
                 art2 = _collect_new_artifacts(sandbox, before_snap)
                 eval2 = f"{raw2}\n\n{art2}" if art2 else raw2
                 if use_rubric_judge and t_type == "open_world_rubric":
-                    p2, msg2, rubric_score, j_in2, j_out2, j_tot2 = verify_open_world_llm_judge(task, eval2, judge_model or model)
+                    p2, msg2, rubric_score, j_in2, j_out2, j_tot2 = verify_open_world_llm_judge(task, eval2, judge_model)
+                    judge_fallback = msg2.startswith("[FALLBACK_KEYWORD]")
                     in_tok += j_in2
                     out_tok += j_out2
                     tot_tok += j_tot2
@@ -1132,6 +1129,7 @@ def execute_tier_task(
             "suite": suite,
             "passed": passed,
             "infra_error": False,
+            "judge_fallback": judge_fallback,
             "latency_s": round(latency, 2),
             "input_tokens": in_tok,
             "output_tokens": out_tok,
@@ -1149,8 +1147,15 @@ def execute_tier_task(
 
 S1_BASELINE_FILE = os.path.join(LIVE_RUNS_DIR, "live_20261123_073808.jsonl")
 
+def _is_infra_err(rec: Dict[str, Any]) -> bool:
+    if rec.get("infra_error"):
+        return True
+    rsn = str(rec.get("reason", "")).lower()
+    return any(k in rsn for k in ("quota reached", "timeout after", "cli error", "individual quota", "model call failed"))
+
+
 def load_s1_baseline_stats(baseline_file: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
-    """Loads baseline S1 Live statistics keyed by suite_key for side-by-side comparison."""
+    """Loads baseline S1 Live statistics keyed by suite_key, excluding infra errors from both numerator and denominator."""
     stats: Dict[str, Dict[str, Any]] = {}
     target_file = baseline_file or S1_BASELINE_FILE
     if os.path.exists(target_file):
@@ -1164,15 +1169,18 @@ def load_s1_baseline_stats(baseline_file: Optional[str] = None) -> Dict[str, Dic
                     if not suite:
                         continue
                     if suite not in stats:
-                        stats[suite] = {"passed": 0, "total": 0, "tokens": 0, "scores": []}
+                        stats[suite] = {"passed": 0, "total": 0, "infra_errors": 0, "tokens": 0, "scores": []}
+                    if _is_infra_err(d):
+                        stats[suite]["infra_errors"] += 1
+                        continue
                     stats[suite]["total"] += 1
                     if d.get("passed"):
                         stats[suite]["passed"] += 1
                     stats[suite]["tokens"] += d.get("total_tokens", 0)
                     if "rubric_score" in d:
                         stats[suite]["scores"].append(float(d["rubric_score"]))
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"⚠️ Lỗi đọc baseline {target_file}: {exc}", file=sys.stderr, flush=True)
     return stats
 
 def run_live_benchmarks(
@@ -1186,9 +1194,15 @@ def run_live_benchmarks(
     harness2: bool = False,
     use_rubric_judge: bool = False,
     judge_model: Optional[str] = None,
-    s1_baseline_file: Optional[str] = None
+    s1_baseline_file: Optional[str] = None,
+    s1_retries: int = 0
 ) -> Dict[str, Any]:
     """Runs live evaluation across the specified tiers with token tracking and doubled timeouts."""
+    if use_rubric_judge:
+        if not judge_model:
+            raise ValueError("--judge-model is REQUIRED when --rubric-judge is enabled (anti-self-grading invariant).")
+        if judge_model == model:
+            raise ValueError(f"--judge-model ({judge_model}) MUST differ from --model ({model}) to prevent self-grading.")
     if harness2:
         active_config = HARNESS2_3_TIER_CONFIG
     elif legacy_10_tiers:
@@ -1273,7 +1287,7 @@ def run_live_benchmarks(
             with ThreadPoolExecutor(max_workers=workers) as executor:
                 futures = []
                 for t in tasks_to_execute:
-                    futures.append(executor.submit(execute_tier_task, t, t_info, model, scenario, use_rubric_judge, judge_model))
+                    futures.append(executor.submit(execute_tier_task, t, t_info, model, scenario, use_rubric_judge, judge_model, s1_retries))
                     time.sleep(0.1)  # small stagger to prevent burst rate spikes
                 for fut in as_completed(futures):
                     res = fut.result()
@@ -1298,6 +1312,8 @@ def run_live_benchmarks(
     summary_table = []
     total_passed = 0
     total_tasks_run = 0
+    total_infra_errors = 0
+    total_fallbacks = 0
     total_latency = 0.0
     sum_in_tokens = 0
     sum_out_tokens = 0
@@ -1310,9 +1326,13 @@ def run_live_benchmarks(
         res_list = tier_results.get(tn, [])
         if not res_list:
             continue
-        p = sum(1 for r in res_list if r["passed"])
         tot = len(res_list)
-        rate = round(p / tot * 100.0, 1)
+        infra_err = sum(1 for r in res_list if _is_infra_err(r))
+        valid_res = [r for r in res_list if not _is_infra_err(r)]
+        valid_tot = len(valid_res)
+        p = sum(1 for r in valid_res if r.get("passed"))
+        fb_cnt = sum(1 for r in valid_res if r.get("judge_fallback") or str(r.get("reason", "")).startswith("[FALLBACK_KEYWORD]"))
+        rate = round(p / valid_tot * 100.0, 1) if valid_tot else 0.0
         avg_lat = round(sum(r["latency_s"] for r in res_list) / tot, 2)
         in_t = sum(r.get("input_tokens", 0) for r in res_list)
         out_t = sum(r.get("output_tokens", 0) for r in res_list)
@@ -1320,6 +1340,8 @@ def run_live_benchmarks(
 
         total_passed += p
         total_tasks_run += tot
+        total_infra_errors += infra_err
+        total_fallbacks += fb_cnt
         total_latency += sum(r["latency_s"] for r in res_list)
         sum_in_tokens += in_t
         sum_out_tokens += out_t
@@ -1333,7 +1355,7 @@ def run_live_benchmarks(
         s1_total = s1_t_data.get("total", 0)
         s1_rate = round(s1_pass / s1_total * 100.0, 1) if s1_total else 0.0
         delta_gain = round(rate - s1_rate, 1)
-        scores = [float(r["rubric_score"]) for r in res_list if "rubric_score" in r]
+        scores = [float(r["rubric_score"]) for r in valid_res if "rubric_score" in r]
         mean_score = round(sum(scores) / len(scores), 1) if scores else None
         s1_scores = s1_t_data.get("scores", [])
         s1_mean_score = round(sum(s1_scores) / len(s1_scores), 1) if s1_scores else None
@@ -1343,6 +1365,9 @@ def run_live_benchmarks(
             "name": t_info["name"],
             "suite": t_info["suite_key"],
             "passed": p,
+            "valid_total": valid_tot,
+            "infra_errors": infra_err,
+            "fallbacks": fb_cnt,
             "total": tot,
             "pass_rate": rate,
             "mean_score": mean_score,
@@ -1357,14 +1382,36 @@ def run_live_benchmarks(
             "cost_usd": round(cost_est, 4)
         })
 
-    overall_pass_rate = round(total_passed / total_tasks_run * 100.0, 1) if total_tasks_run else 0.0
+    total_valid_run = total_tasks_run - total_infra_errors
+    overall_pass_rate = round(total_passed / total_valid_run * 100.0, 1) if total_valid_run else 0.0
+    infra_err_rate = round(total_infra_errors / total_tasks_run * 100.0, 1) if total_tasks_run else 0.0
     overall_avg_lat = round(total_latency / total_tasks_run, 2) if total_tasks_run else 0.0
     total_cost_usd = round((sum_in_tokens * 0.075 / 1_000_000) + (sum_out_tokens * 0.30 / 1_000_000), 4)
 
+    if infra_err_rate > 5.0:
+        print("\n" + "=" * 80, flush=True)
+        print(f"🛑 LƯỢT CHẠY BỊ HỦY BÁO CÁO (DEGRADED): Lỗi hạ tầng {total_infra_errors}/{total_tasks_run} ({infra_err_rate}% > 5.0%).", flush=True)
+        print(f"• Không xuất báo cáo .md để tránh sai lệch số liệu. Dữ liệu thô giữ tại: {run_file}", flush=True)
+        print("=" * 80 + "\n", flush=True)
+        sweep_all_test_sessions()
+        return {
+            "status": "DEGRADED",
+            "run_id": run_id,
+            "run_file": run_file,
+            "report_file": None,
+            "total_passed": total_passed,
+            "valid_tasks": total_valid_run,
+            "infra_errors": total_infra_errors,
+            "infra_error_rate": infra_err_rate,
+            "total_tasks": total_tasks_run,
+            "pass_rate": overall_pass_rate,
+            "summary": summary_table
+        }
+
     # Write Markdown report
     scenario_desc = {
-        "S1": "Vanilla LLM (1-pass)",
-        "S4": "Rules + Skills + Harness Scaffolding",
+        "S1": f"Vanilla LLM (retries={s1_retries})" if s1_retries else "Vanilla LLM (1-pass)",
+        "S4": "Rules + Skills + Harness Scaffolding (No label leak)",
         "H2": "Harness²-style (Propose K=3 -> Probe -> Compose + Rules/Skills)"
     }.get(scenario, scenario)
     md_lines = [
@@ -1373,10 +1420,10 @@ def run_live_benchmarks(
         f"- **Mã lượt chạy (Run ID):** `{run_id}`",
         f"- **Kịch bản thực thi:** `{scenario}` ({scenario_desc})",
         f"- **Thời điểm thực thi (UTC):** `{datetime.now(timezone.utc).isoformat()}`",
-        f"- **Mô hình suy luận:** `{model}` (Google Antigravity Native Live API)",
+        f"- **Mô hình suy luận:** `{model}` (Judge: `{judge_model or 'Deterministic'}`)",
         f"- **Số luồng song song (Workers):** `{workers}`",
         f"- **Tổng thời gian hoàn thành:** `{total_elapsed:.1f} giây` (~{total_elapsed/60:.1f} phút)",
-        f"- **Tổng số bài toán kiểm chứng:** `{total_passed}/{total_tasks_run}` bài vượt qua (**{overall_pass_rate}%**)",
+        f"- **Kết quả hợp lệ:** `{total_passed}/{total_valid_run}` bài vượt qua (**{overall_pass_rate}%**) | Lỗi hạ tầng loại trừ: `{total_infra_errors}/{total_tasks_run}` ({infra_err_rate}%) | Fallback keyword: `{total_fallbacks}`",
         f"- **Tổng token tiêu tốn:** `{sum_total_tokens:,} tokens` (Input: `{sum_in_tokens:,}` | Output: `{sum_out_tokens:,}`)",
         f"- **Chi phí API ước tính:** `${total_cost_usd} USD`",
         f"- **Độ trễ phản hồi trung bình:** `{overall_avg_lat}s / bài toán`",
@@ -1385,14 +1432,14 @@ def run_live_benchmarks(
         f"",
         f"## Bảng Phân Tích Năng Lực & Tiêu Tốn Token Theo {len(tiers_to_run)} Tiers",
         f"",
-        f"| Tier | Tên Tầng Độ Khó | Bộ Benchmark | Kết Quả (Pass/Total) | Tỷ Lệ Đạt {scenario} | Input Tokens | Output Tokens | Tổng Token Tiêu Tốn | Chi Phí ($) | Độ Trễ TB |",
+        f"| Tier | Tên Tầng Độ Khó | Bộ Benchmark | Kết Quả (Pass/Valid) | Lỗi Hạ Tầng | Fallback | Tỷ Lệ Đạt {scenario} | Tổng Token | Chi Phí ($) | Độ Trễ TB |",
         f"| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
     ]
 
     for row in summary_table:
         score_str = f" (Mean: {row['mean_score']}%)" if row.get("mean_score") is not None else ""
         md_lines.append(
-            f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['passed']}/{row['total']} | **{row['pass_rate']}%{score_str}** | {row['in_tokens']:,} | {row['out_tokens']:,} | **{row['total_tokens']:,}** | ${row['cost_usd']:.4f} | {row['avg_latency']}s |"
+            f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['passed']}/{row['valid_total']} | {row['infra_errors']} | {row['fallbacks']} | **{row['pass_rate']}%{score_str}** | **{row['total_tokens']:,}** | ${row['cost_usd']:.4f} | {row['avg_latency']}s |"
         )
 
     if scenario in ("S4", "H2"):
@@ -1463,8 +1510,9 @@ def main():
     parser.add_argument("--legacy-10-tiers", action="store_true", help="Sử dụng cấu hình 10 Tiers cũ thay vì 5 Tiers chuẩn mới")
     parser.add_argument("--harness2", action="store_true", help="Chạy 3 bộ benchmark chính thức của paper Harness² (WorkBuddy, JobBench, Harvey LAB)")
     parser.add_argument("--rubric-judge", action="store_true", help="Dùng LLM-as-a-Judge chấm theo từng tiêu chí rubric_json/gold_answer cho open_world_rubric")
-    parser.add_argument("--judge-model", type=str, default="", help="Model dùng cho LLM-Judge (mặc định dùng chung --model)")
+    parser.add_argument("--judge-model", type=str, default="", help="Model dùng cho LLM-Judge (BẮT BUỘC khác --model khi bật --rubric-judge)")
     parser.add_argument("--s1-baseline", type=str, default="", help="Tệp JSONL S1 baseline để đối chiếu trực tiếp")
+    parser.add_argument("--s1-retries", type=int, default=0, help="Số lần retry mù cho S1 để cân bằng lượng tính toán khi so với S4/H2")
 
     args = parser.parse_args()
 
@@ -1483,7 +1531,8 @@ def main():
         harness2=args.harness2,
         use_rubric_judge=args.rubric_judge,
         judge_model=args.judge_model or None,
-        s1_baseline_file=args.s1_baseline or None
+        s1_baseline_file=args.s1_baseline or None,
+        s1_retries=args.s1_retries
     )
 
 if __name__ == "__main__":

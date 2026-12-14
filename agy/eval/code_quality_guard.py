@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Set
 SENSITIVE_VAR_NAMES: Set[str] = {
     "password", "passwd", "pwd", "secret", "api_key", "apikey",
     "private_key", "access_token", "refresh_token", "auth_token",
-    "token", "jwt", "cookie", "session_id",
+    "jwt", "cookie", "session_id",
     "ssn", "cccd", "credit_card", "card_number",
 }
 
@@ -30,11 +30,10 @@ BLOCKING_ATTR_CALLS: Set[tuple] = {
     ("time", "sleep"),
     ("requests", "get"), ("requests", "post"), ("requests", "put"),
     ("requests", "delete"), ("requests", "patch"),
-    ("session", "get"), ("session", "post"), ("session", "put"),
-    ("session", "delete"), ("session", "patch"),
     ("subprocess", "run"), ("subprocess", "call"), ("subprocess", "check_output"),
-    ("urlopen",), ("open",),
+    ("urlopen",),
 }
+HARDCODED_SECRET_NAMES: Set[str] = {"password", "passwd", "secret", "api_key", "apikey", "private_key"}
 IMPORTED_BLOCKING_MAP: Dict[str, tuple] = {
     "time": {"sleep"},
     "requests": {"get", "post", "put", "delete", "patch"},
@@ -181,17 +180,45 @@ def scan_source_ast(source: str, file_path: str = "<memory>") -> List[Dict[str, 
                         self.imported_blocking.add(alias.asname or alias.name)
             self.generic_visit(node)
 
+        def _check_secret_assignment(self, target: ast.AST, value: Optional[ast.AST], line_no: int) -> None:
+            if not (isinstance(value, ast.Constant) and isinstance(value.value, str)):
+                return
+            val = value.value.strip()
+            if len(val) < 6 or any(val.lower().startswith(p.lower()) for p in SAFE_PLACEHOLDER_PREFIXES):
+                return
+            tgt_name = ""
+            if isinstance(target, ast.Name):
+                tgt_name = target.id
+            elif isinstance(target, ast.Attribute):
+                tgt_name = target.attr
+            if tgt_name.lower() in HARDCODED_SECRET_NAMES:
+                violations.append({
+                    "rule": "HARDCODED_SECRET",
+                    "file": file_path,
+                    "line": line_no,
+                    "message": f"Hardcoded credential literal assigned to `{tgt_name}`.",
+                })
+
         def visit_Assign(self, node: ast.Assign) -> None:
-            if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-                val = node.value.value.strip()
-                if len(val) >= 6 and not any(val.lower().startswith(p.lower()) for p in SAFE_PLACEHOLDER_PREFIXES):
-                    for tgt in node.targets:
-                        if isinstance(tgt, ast.Name) and tgt.id.lower() in {"password", "passwd", "secret", "api_key", "apikey", "private_key"}:
+            for tgt in node.targets:
+                self._check_secret_assignment(tgt, node.value, node.lineno)
+            self.generic_visit(node)
+
+        def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+            self._check_secret_assignment(node.target, node.value, node.lineno)
+            self.generic_visit(node)
+
+        def visit_Dict(self, node: ast.Dict) -> None:
+            for k, v in zip(node.keys, node.values):
+                if isinstance(k, ast.Constant) and isinstance(k.value, str) and k.value.lower() in HARDCODED_SECRET_NAMES:
+                    if isinstance(v, ast.Constant) and isinstance(v.value, str):
+                        val = v.value.strip()
+                        if len(val) >= 6 and not any(val.lower().startswith(p.lower()) for p in SAFE_PLACEHOLDER_PREFIXES):
                             violations.append({
                                 "rule": "HARDCODED_SECRET",
                                 "file": file_path,
-                                "line": node.lineno,
-                                "message": f"Hardcoded credential literal assigned to `{tgt.id}`.",
+                                "line": k.lineno,
+                                "message": f"Hardcoded credential literal in dict key `{k.value}`.",
                             })
             self.generic_visit(node)
 
@@ -216,8 +243,12 @@ def scan_source_ast(source: str, file_path: str = "<memory>") -> List[Dict[str, 
             self.loop_depth -= 1
 
         def visit_While(self, node: ast.While) -> None:
+            self.visit(node.test)
             self.loop_depth += 1
-            self.generic_visit(node)
+            for stmt in node.body:
+                self.visit(stmt)
+            for stmt in node.orelse:
+                self.visit(stmt)
             self.loop_depth -= 1
 
         def _visit_comp(self, generators: List[ast.comprehension], body_nodes: List[ast.AST]) -> None:
@@ -281,9 +312,10 @@ def scan_source_ast(source: str, file_path: str = "<memory>") -> List[Dict[str, 
                 })
 
             # Check 3: Blocking I/O inside async def
+            is_bare_open = isinstance(node.func, ast.Name) and node.func.id == "open"
             is_blocking = (
-                parts in BLOCKING_ATTR_CALLS
-                or (method,) in BLOCKING_ATTR_CALLS
+                is_bare_open
+                or parts in BLOCKING_ATTR_CALLS
                 or (len(parts) == 1 and parts[0] in self.imported_blocking)
             )
             if self.async_depth > 0 and is_blocking:
