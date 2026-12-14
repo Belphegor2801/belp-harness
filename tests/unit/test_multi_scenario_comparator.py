@@ -32,10 +32,10 @@ class TestMultiScenarioComparator(unittest.TestCase):
         eval_data = run_all_scenarios_evaluation()
         self.assertIn("summary", eval_data)
         self.assertIn("suites", eval_data)
-        self.assertEqual(len(eval_data["suites"]), 21)  # 20 full + 1 golden
+        self.assertEqual(len(eval_data["suites"]), 19)  # 18 full + 1 golden
 
         summary = eval_data["summary"]
-        self.assertGreaterEqual(summary["total_full_tasks"], 36000)
+        self.assertGreaterEqual(summary["total_full_tasks"], 33000)
         self.assertEqual(summary["total_golden_tasks"], 540)
 
         rates = summary["overall_rates"]

@@ -20,6 +20,11 @@ output.push('');
 output.push('---');
 output.push('');
 output.push('## 1. Think Before Coding (Zero-Guessing & Clarification Gate)');
+output.push('- **User Correction Reflex & Self-Improving Hook (Stage 08)**: Whenever the user corrects mistakes, points out a defect/wrong output/outdated info, or redirects behavior — **even calmly without anger** (e.g. "chưa thấy...", "sai rồi", "thiếu...", "không tìm thấy...", "không phải...", "bỏ ... đi", "sao lại làm thế", "không được...", "cấm..."):');
+output.push('  1. STRICTLY MANDATORY to treat as `USER_CORRECTION` trigger immediately BEFORE fixing or replying.');
+output.push('  2. Call `read_file("agy/rules/50-self-improving-agent.md")`.');
+output.push('  3. Execute `python agy/eval/record_learning.py --type USER_CORRECTION` to persist to project `./agy/history/` (auto-detected) and central `records.jsonl` / `user_corrections.jsonl`.');
+output.push('  4. Update (or create if missing) `AGENTS_LEARNING.md` in project root with the prevention rule so it is never repeated.');
 output.push('- **Evaluate Ambiguity**: Check incoming requirements via the GSCA matrix (Goal, Scope, Constraints, Acceptance Criteria) using `python agy/eval/evaluate_ambiguity.py`.');
 output.push('- **Zero Guessing Invariant**: When requirements are unclear, ambiguous, or missing boundaries, the Agent is STRICTLY FORBIDDEN from guessing or making silent assumptions. STOP and ask clarifying questions via `ask_question` (or clear text) before writing any code.');
 output.push('- **Said vs. Assumed Separation**: Explicitly distinguish verified requirements from technical assumptions. If assumptions introduce risk or multiple options, clarify before coding.');
@@ -101,7 +106,11 @@ const globalAgentsPath = path.join(geminiDir, 'AGENTS.md');
 const globalGeminiPath = path.join(geminiDir, 'gemini.md');
 
 if (fs.existsSync(globalAgentsPath)) {
-  fs.writeFileSync(globalAgentsPath, agentsContent, 'utf8');
+  const repoUnix = repoDir.replace(/\\/g, '/');
+  const globalContent = agentsContent
+    .replace(/`read_file\("agy\/rules\//g, `\`read_file("${repoUnix}/agy/rules/`)
+    .replace(/`python agy\/eval\//g, `\`python "${repoUnix}/agy/eval/`);
+  fs.writeFileSync(globalAgentsPath, globalContent, 'utf8');
   console.log(`Synchronized global AGENTS.md at ${globalAgentsPath}`);
 }
 if (fs.existsSync(globalGeminiPath)) {

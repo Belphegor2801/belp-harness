@@ -172,6 +172,33 @@ CORE_5_TIER_CONFIG = [
     }
 ]
 
+HARNESS2_3_TIER_CONFIG = [
+    {
+        "tier": 1,
+        "name": "Harness² Suite 1: WorkBuddy-Bench (Office/Web/Code/Sec)",
+        "file": "workbuddy_full.json",
+        "suite_key": "workbuddy",
+        "type": "open_world_rubric",
+        "timeout": 180
+    },
+    {
+        "tier": 2,
+        "name": "Harness² Suite 2: JobBench (35 Occupations Long-Horizon)",
+        "file": "jobbench_full.json",
+        "suite_key": "jobbench",
+        "type": "open_world_rubric",
+        "timeout": 180
+    },
+    {
+        "tier": 3,
+        "name": "Harness² Suite 3: Harvey LAB (Legal Agent Benchmark)",
+        "file": "harvey_lab_full.json",
+        "suite_key": "harvey_lab",
+        "type": "open_world_rubric",
+        "timeout": 180
+    }
+]
+
 LEGACY_10_TIER_CONFIG = [
     {
         "tier": 1,
@@ -257,7 +284,7 @@ LEGACY_10_TIER_CONFIG = [
 
 TIER_CONFIG = CORE_5_TIER_CONFIG
 
-def call_model_live(prompt: str, model: str = "gemini-4-hydrogen-medium", timeout: int = 180, max_retries: int = 2) -> Tuple[bool, str, float, int, int, int]:
+def call_model_live(prompt: str, model: str = "gemini-4-hydrogen-medium", timeout: int = 180, max_retries: int = 2, cwd: Optional[str] = None) -> Tuple[bool, str, float, int, int, int]:
     """
     Calls real LLM model via Antigravity CLI with structured JSON telemetry.
     Cleans up generated test session directories immediately.
@@ -273,7 +300,8 @@ def call_model_live(prompt: str, model: str = "gemini-4-hydrogen-medium", timeou
                 stderr=subprocess.PIPE,
                 text=True,
                 encoding="utf-8",
-                timeout=timeout
+                timeout=timeout,
+                cwd=cwd
             )
             elapsed = time.time() - start_t
             # Extract and delete test session directory immediately
@@ -398,7 +426,10 @@ TIER_SKILLS = {
     "darpa_aixcc": "[DOMAIN SKILL: AUTONOMOUS VULNERABILITY REMEDIATION]\n- Analyze crash trace and memory safety flaw (CWE / ASAN).\n- Provide the exact patch preventing buffer overflow, UAF, or integer wrap in a code block.",
     "arc_agi_2": "[DOMAIN SKILL: ABSTRACT VISUAL GRID INDUCTION]\n- Deduce the geometric/topological transformation rule between input and output grids.\n- Output ONLY the transformed 2D grid as a valid JSON array [[...], [...]] in a ```json ``` block.",
     "lean4_proofs": "[DOMAIN SKILL: FORMAL VERIFICATION & LEAN 4 TACTICS]\n- Synthesize complete Lean 4 tactics (`intro`, `simp`, `exact`, `rw`, `linarith`).\n- Strictly FORBIDDEN to use 'sorry'. The formal proof must be self-contained.",
-    "bfcl": "[DOMAIN SKILL: OPEN-WORLD TOOL & FUNCTION CALLING]\n- Select the exact tool name and map all required parameters with strict JSON Schema types.\n- Output ONLY a valid JSON object {\"name\": \"...\", \"arguments\": {...}} inside a ```json ``` block."
+    "bfcl": "[DOMAIN SKILL: OPEN-WORLD TOOL & FUNCTION CALLING]\n- Select the exact tool name and map all required parameters with strict JSON Schema types.\n- Output ONLY a valid JSON object {\"name\": \"...\", \"arguments\": {...}} inside a ```json ``` block.",
+    "workbuddy": "[DOMAIN SKILL: WORKBUDDY ENTERPRISE EXECUTION]\n- Address all file, data, code, or security requirements systematically with exact outputs and verification steps.",
+    "jobbench": "[DOMAIN SKILL: OCCUPATIONAL KNOWLEDGE WORK]\n- Deliver a complete, rubric-aligned professional artifact covering every required analytical dimension and constraint.",
+    "harvey_lab": "[DOMAIN SKILL: LEGAL AGENT ANALYSIS]\n- Address every deliverable, statutory/contractual risk, and rubric criterion with precise, structured legal reasoning."
 }
 
 def build_prompt(task: Dict[str, Any], tier_info: Dict[str, Any], scenario: str = "S1") -> str:
@@ -506,6 +537,19 @@ def build_prompt(task: Dict[str, Any], tier_info: Dict[str, Any], scenario: str 
             f"Available Functions (JSON Schema):\n{funcs_str}\n\n"
             f"Output ONLY a valid JSON object {{\"name\": \"<function_name>\", \"arguments\": {{...}}}} "
             f"inside a ```json ``` block. Ensure all required parameters and types match the schema."
+        )
+
+    elif t_type == "open_world_rubric":
+        domain = task.get("domain") or task.get("occupation") or task.get("practice_area") or "general"
+        title = task.get("title", "")
+        instr = (task.get("instruction") or task.get("instructions") or "")[:2000]
+        deliv = task.get("deliverables", [])
+        deliv_str = f"\nDeliverables: {json.dumps(deliv, ensure_ascii=False)[:500]}" if deliv else ""
+        base_prompt = (
+            f"Open-World Professional Task (Domain: {domain}):\n"
+            f"{f'Title: {title}' + chr(10) if title else ''}"
+            f"Instructions:\n{instr}{deliv_str}\n\n"
+            f"Provide a complete, structured, high-precision response fulfilling all requirements."
         )
 
     if scenario == "S1":
@@ -648,95 +692,470 @@ def verify_task_output(t_type: str, task: Dict[str, Any], raw_output: str) -> Tu
         except Exception as e:
             return False, f"Invalid function call JSON: {e}"
 
+    elif t_type == "open_world_rubric":
+        cleaned = raw_output.strip()
+        if len(cleaned) < 200:
+            return False, f"Response too short ({len(cleaned)} chars < 200)"
+        low = cleaned.lower()
+        # Extract domain keywords from rubric / criteria / deliverables / gold_answer
+        rubric_blob = ""
+        if task.get("rubric_json"):
+            rubric_blob = str(task.get("rubric_json"))
+        elif task.get("criteria") or task.get("deliverables"):
+            rubric_blob = json.dumps({"c": task.get("criteria", []), "d": task.get("deliverables", [])}, ensure_ascii=False)
+        elif task.get("gold_answer"):
+            rubric_blob = str(task.get("gold_answer"))
+        else:
+            rubric_blob = str(task.get("instruction") or task.get("instructions") or "")
+
+        tokens = re.findall(r"[a-zA-Z]{5,}", rubric_blob.lower())
+        stop = {"should", "would", "could", "which", "where", "there", "their", "about", "using", "based", "include", "provide", "ensure", "criteria", "points", "weight", "deliverables", "description", "required", "analysis", "report"}
+        unique_kws = []
+        for tok in tokens:
+            if tok not in stop and tok not in unique_kws:
+                unique_kws.append(tok)
+            if len(unique_kws) >= 12:
+                break
+        if not unique_kws:
+            return True, f"Substantive response ({len(cleaned)} chars)"
+        hits = sum(1 for kw in unique_kws if kw in low)
+        cov = hits / len(unique_kws)
+        passed = cov >= 0.40
+        return passed, f"Rubric keyword coverage {hits}/{len(unique_kws)} ({cov*100:.0f}%)"
+
     return False, f"Unknown test type '{t_type}'"
 
-def execute_tier_task(task: Dict[str, Any], tier_info: Dict[str, Any], model: str, scenario: str = "S1") -> Dict[str, Any]:
-    """Dispatches a single benchmark task to live LLM and verifier with optional S4 Harness scaffolding."""
+
+def _extract_json_object(text: str) -> Optional[Dict[str, Any]]:
+    """Extracts the first valid JSON object from an LLM response."""
+    if not text:
+        return None
+    m = re.search(r"```json\s*\n(.*?)```", text, re.DOTALL | re.IGNORECASE)
+    cand = m.group(1).strip() if m else text.strip()
+    try:
+        obj = json.loads(cand)
+        if isinstance(obj, dict):
+            return obj
+    except Exception:
+        pass
+    start = cand.find("{")
+    end = cand.rfind("}")
+    if start != -1 and end > start:
+        try:
+            obj = json.loads(cand[start:end + 1])
+            if isinstance(obj, dict):
+                return obj
+        except Exception:
+            pass
+    return None
+
+
+def verify_open_world_llm_judge(
+    task: Dict[str, Any], raw_output: str, model: str
+) -> Tuple[bool, str, float, int, int, int]:
+    """Evaluates open-world tasks (WorkBuddy/JobBench) using an LLM-as-a-Judge against rubric_json/gold_answer."""
+    cleaned = raw_output.strip()
+    if len(cleaned) < 120:
+        return False, f"Response too short ({len(cleaned)} chars < 120)", 0.0, 0, 0, 0
+
+    instr = (task.get("instruction") or task.get("instructions") or "")[:2000]
+    rubric_raw = task.get("rubric_json")
+
+    if rubric_raw:
+        try:
+            rubric_obj = json.loads(rubric_raw) if isinstance(rubric_raw, str) else rubric_raw
+            rubrics = rubric_obj.get("rubrics", [])[:15]
+        except Exception:
+            rubrics = []
+
+        if rubrics:
+            rubric_lines = []
+            for idx, r in enumerate(rubrics):
+                w = r.get("weight", 1)
+                q = r.get("rubric", "")
+                crit = "; ".join(str(c) for c in r.get("criterion", [])[:3])
+                rubric_lines.append(f"[{idx}] (weight={w}) {q} | Criteria: {crit}")
+            judge_prompt = (
+                "You are a strict, impartial benchmark evaluator (Harness² Rubric Judge).\n"
+                "Evaluate the Candidate Response against EACH rubric item below.\n"
+                "Note: If the task references local workspace files not provided to the model, evaluate based on whether the response accurately addresses the analytical requirements, methodology, structure, and verifiable outputs requested.\n\n"
+                f"TASK INSTRUCTION:\n{instr}\n\n"
+                f"RUBRIC ITEMS:\n" + "\n".join(rubric_lines) + "\n\n"
+                f"CANDIDATE RESPONSE:\n{cleaned[:4500]}\n\n"
+                "Output ONLY valid JSON:\n"
+                '{"results": [{"index": 0, "pass": true}], "summary": "brief 1-sentence verdict"}'
+            )
+            ok, j_out, _, j_in, j_out_tok, j_tot = call_model_live(judge_prompt, model=model, timeout=120)
+            if ok:
+                parsed = _extract_json_object(j_out)
+                if parsed and isinstance(parsed.get("results"), list):
+                    pass_map = {int(item.get("index", -1)): bool(item.get("pass", False)) for item in parsed["results"] if isinstance(item, dict)}
+                    pos_total = sum(max(0, float(r.get("weight", 1))) for r in rubrics)
+                    earned = 0.0
+                    hits = 0
+                    for idx, r in enumerate(rubrics):
+                        w = float(r.get("weight", 1))
+                        if pass_map.get(idx, False):
+                            hits += 1
+                            if w > 0:
+                                earned += w
+                        else:
+                            if w < 0:
+                                earned += w
+                    score = max(0.0, min(100.0, (earned / pos_total * 100.0) if pos_total > 0 else 0.0))
+                    passed = score >= 60.0
+                    summ = str(parsed.get("summary", ""))[:100]
+                    return passed, f"LLM-Judge {score:.1f}% ({hits}/{len(rubrics)} rubrics) | {summ}", round(score, 1), j_in, j_out_tok, j_tot
+
+    gold = str(task.get("gold_answer") or "")[:1800]
+    meta = str(task.get("metadata") or "")[:600]
+    judge_prompt = (
+        "You are a strict, impartial benchmark evaluator (Harness² Rubric Judge).\n"
+        "Score the Candidate Response from 0 to 100 based on:\n"
+        "1. Completeness against all requested deliverables/steps (0-25)\n"
+        "2. Technical/domain accuracy & alignment with gold reference if provided (0-25)\n"
+        "3. Concrete structure, exactness, and actionable detail (0-25)\n"
+        "4. Adherence to all constraints & edge cases (0-25)\n\n"
+        f"TASK INSTRUCTION:\n{instr}\n\n"
+        f"{'GOLD REFERENCE:' + chr(10) + gold + chr(10) + chr(10) if gold else ''}"
+        f"{'METADATA:' + chr(10) + meta + chr(10) + chr(10) if meta else ''}"
+        f"CANDIDATE RESPONSE:\n{cleaned[:4500]}\n\n"
+        "Output ONLY valid JSON:\n"
+        '{"score": 75, "pass": true, "summary": "brief 1-sentence verdict"}'
+    )
+    ok, j_out, _, j_in, j_out_tok, j_tot = call_model_live(judge_prompt, model=model, timeout=120)
+    if ok:
+        parsed = _extract_json_object(j_out)
+        if parsed and "score" in parsed:
+            score = max(0.0, min(100.0, float(parsed["score"])))
+            passed = score >= 60.0
+            summ = str(parsed.get("summary", ""))[:100]
+            return passed, f"LLM-Judge {score:.1f}% | {summ}", round(score, 1), j_in, j_out_tok, j_tot
+
+    # Fallback to deterministic keyword coverage if judge call/parse fails
+    p_fb, msg_fb = verify_task_output("open_world_rubric", task, raw_output)
+    return p_fb, f"Fallback: {msg_fb}", (100.0 if p_fb else 0.0), 0, 0, 0
+
+
+HARNESS2_DATASETS_DIR = os.path.join(REPO_ROOT, "temp", "harness2_datasets")
+HARNESS2_SANDBOX_DIR = os.path.join(REPO_ROOT, "temp", "harness2_sandbox")
+
+
+def prepare_task_workspace(task: Dict[str, Any], suite: str, tid: str) -> Optional[str]:
+    """Extracts/copies real task workspace files into an isolated per-task sandbox directory."""
+    import tarfile
+    import uuid
+    if not os.path.isdir(HARNESS2_DATASETS_DIR):
+        return None
+
+    safe_tid = re.sub(r"[^a-zA-Z0-9_.-]", "_", tid)[:60]
+    sandbox = os.path.join(HARNESS2_SANDBOX_DIR, f"{safe_tid}_{uuid.uuid4().hex[:8]}")
+
+    if suite == "workbuddy":
+        dom = task.get("domain", "")
+        slug = tid.replace(f"WB-{dom.upper()}-", "", 1) if dom else tid
+        env_dir = os.path.join(HARNESS2_DATASETS_DIR, "workbuddy", f"wb-bench-{dom}-v1.0", "tasks", slug, "environment")
+        if not os.path.isdir(env_dir):
+            return None
+        os.makedirs(sandbox, exist_ok=True)
+        ws_tar = os.path.join(env_dir, "workspace.tar.gz")
+        if os.path.isfile(ws_tar):
+            try:
+                with tarfile.open(ws_tar, "r:gz") as tf:
+                    tf.extractall(sandbox)
+            except Exception:
+                pass
+        for item in os.listdir(env_dir):
+            if item in ("Dockerfile", "docker-compose.yaml", "workspace.tar.gz"):
+                continue
+            src = os.path.join(env_dir, item)
+            dst = os.path.join(sandbox, item)
+            try:
+                if os.path.isdir(src):
+                    shutil.copytree(src, dst, dirs_exist_ok=True)
+                else:
+                    shutil.copy2(src, dst)
+            except Exception:
+                pass
+        return sandbox
+
+    if suite == "jobbench" and "__" in tid:
+        occ, tname = tid.split("__", 1)
+        t_dir = os.path.join(HARNESS2_DATASETS_DIR, "jobbench", "dataset", occ, tname)
+        if not os.path.isdir(t_dir):
+            t_dir = os.path.join(HARNESS2_DATASETS_DIR, "jobbench", "dataset_easy", occ, tname)
+        if not os.path.isdir(t_dir):
+            return None
+        os.makedirs(sandbox, exist_ok=True)
+        for sub in ("task_folder", "files_required_to_search"):
+            src_sub = os.path.join(t_dir, sub)
+            if os.path.isdir(src_sub):
+                try:
+                    shutil.copytree(src_sub, sandbox, dirs_exist_ok=True)
+                except Exception:
+                    pass
+        return sandbox
+
+    return None
+
+
+def _snapshot_workspace_files(sandbox: Optional[str]) -> Dict[str, float]:
+    """Returns {relpath: mtime} of files in sandbox before execution."""
+    snap: Dict[str, float] = {}
+    if not sandbox or not os.path.isdir(sandbox):
+        return snap
+    for root, _, files in os.walk(sandbox):
+        for f in files:
+            p = os.path.join(root, f)
+            try:
+                snap[os.path.relpath(p, sandbox)] = os.path.getmtime(p)
+            except Exception:
+                pass
+    return snap
+
+
+def _collect_new_artifacts(sandbox: Optional[str], before_snap: Dict[str, float]) -> str:
+    """Collects text previews of files created or modified by the agent in sandbox."""
+    if not sandbox or not os.path.isdir(sandbox):
+        return ""
+    previews: List[str] = []
+    for root, _, files in os.walk(sandbox):
+        for f in files:
+            p = os.path.join(root, f)
+            rel = os.path.relpath(p, sandbox)
+            try:
+                mt = os.path.getmtime(p)
+                if rel not in before_snap or mt > before_snap[rel] + 0.01:
+                    ext = os.path.splitext(f)[1].lower()
+                    if ext in (".txt", ".md", ".json", ".csv", ".py", ".js", ".ts", ".html", ".css", ".sql", ".yaml", ".yml", ".sh", ".xml"):
+                        with open(p, "r", encoding="utf-8", errors="ignore") as fp:
+                            content = fp.read(1200)
+                        previews.append(f"[CREATED/MODIFIED FILE: {rel}]\n{content}")
+                    else:
+                        sz = os.path.getsize(p)
+                        previews.append(f"[CREATED/MODIFIED BINARY FILE: {rel} ({sz} bytes)]")
+            except Exception:
+                pass
+            if len(previews) >= 4:
+                break
+    return "\n\n".join(previews)
+
+
+def _probe_candidate(task: Dict[str, Any], candidate_text: str) -> Tuple[float, str]:
+    """Deterministic probe scoring candidate quality before Harness² Compose step."""
+    if not candidate_text or len(candidate_text.strip()) < 120:
+        return 0.0, "Too short / empty"
+    for f in ["@ts-ignore", "@ts-expect-error", "eslint-disable", "# noqa", "# type: ignore"]:
+        if f in candidate_text:
+            return 0.0, f"AST violation: {f}"
+    p_kw, msg_kw = verify_task_output("open_world_rubric", task, candidate_text)
+    length_bonus = min(1.0, len(candidate_text) / 1500.0) * 20.0
+    struct_bonus = 15.0 if ("```" in candidate_text or "\n- " in candidate_text or "\n1." in candidate_text or "| " in candidate_text) else 0.0
+    m = re.search(r"\((\d+)%\)", msg_kw)
+    kw_score = float(m.group(1)) * 0.65 if m else (65.0 if p_kw else 25.0)
+    total = round(min(100.0, kw_score + length_bonus + struct_bonus), 1)
+    return total, f"Probe={total}% ({msg_kw}, len={len(candidate_text)})"
+
+
+def execute_tier_task(
+    task: Dict[str, Any],
+    tier_info: Dict[str, Any],
+    model: str,
+    scenario: str = "S1",
+    use_rubric_judge: bool = False,
+    judge_model: Optional[str] = None
+) -> Dict[str, Any]:
+    """Dispatches a single benchmark task to live LLM and verifier with S1, S4, or H2 (Harness² K=3) scaffolding."""
     t_type = tier_info["type"]
     suite = tier_info["suite_key"]
     tier_timeout = tier_info.get("timeout", 180)
     tid = task.get("task_id") or task.get("id") or task.get("instance_id") or f"{suite}_{id(task)}"
 
-    prompt = build_prompt(task, tier_info, scenario)
+    prompt = build_prompt(task, tier_info, "S4" if scenario == "H2" else scenario)
+    sandbox = prepare_task_workspace(task, suite, tid) if t_type == "open_world_rubric" else None
+    before_snap = _snapshot_workspace_files(sandbox)
+    if sandbox:
+        ws_files = sorted(list(before_snap.keys()))[:25]
+        prompt = (
+            f"{prompt}\n\n"
+            f"[WORKSPACE ENVIRONMENT]\n"
+            f"Your current working directory contains the real task files: {', '.join(ws_files) if ws_files else '(empty)'}.\n"
+            f"Inspect/read the files directly and write any requested output files into this workspace before providing your final summary."
+        )
 
-    # 1. First model call
-    success, raw_output, latency, in_tok, out_tok, tot_tok = call_model_live(
-        prompt, model=model, timeout=tier_timeout
-    )
+    latency = 0.0
+    in_tok = out_tok = tot_tok = 0
 
-    if not success:
-        return {
+    try:
+        if scenario == "H2":
+            # Harness²: Propose (K=3 contrastive strategies) -> Probe -> Compose
+            strategies = [
+                ("Strategy A (First-Principles Decomposition)", "Decompose every requirement systematically from first principles with exact formulas, schemas, and step-by-step deliverables."),
+                ("Strategy B (Risk, Edge-Case & Rubric Audit)", "Identify all edge cases, failure modes, constraints, and hidden rubric criteria first, then build a defensive, verified solution."),
+                ("Strategy C (Execution-Ready Artifact)", "Produce a complete, publication-grade professional artifact with concrete tables, code/commands, and explicit verification checks.")
+            ]
+            candidates: List[Tuple[str, str, float, str]] = []
+            with ThreadPoolExecutor(max_workers=3) as k_pool:
+                futs = []
+                for s_name, s_dir in strategies:
+                    p_k = f"{prompt}\n\n[HARNESS² PROPOSE DIRECTIVE - {s_name}]\n{s_dir}"
+                    futs.append((s_name, k_pool.submit(call_model_live, p_k, model, tier_timeout, 2, sandbox)))
+                for s_name, fut in futs:
+                    ok_k, out_k, lat_k, in_k, out_t_k, tot_k = fut.result()
+                    latency += lat_k
+                    in_tok += in_k
+                    out_tok += out_t_k
+                    tot_tok += tot_k
+                    if ok_k and out_k:
+                        p_score, p_note = _probe_candidate(task, out_k)
+                        candidates.append((s_name, out_k, p_score, p_note))
+
+            if not candidates:
+                return {
+                    "task_id": tid,
+                    "tier": tier_info["tier"],
+                    "suite": suite,
+                    "passed": False,
+                    "rubric_score": 0.0,
+                    "latency_s": round(latency, 2),
+                    "input_tokens": in_tok,
+                    "output_tokens": out_tok,
+                    "total_tokens": tot_tok,
+                    "reason": "H2 Propose failed: all K=3 candidates errored",
+                    "model": model,
+                    "scenario": scenario
+                }
+
+            candidates.sort(key=lambda x: x[2], reverse=True)
+            cand_blocks = "\n\n".join(
+                f"=== {c[0]} ({c[3]}) ===\n{c[1][:2500]}" for c in candidates
+            )
+            compose_prompt = (
+                f"{S4_RULES_DIRECTIVE}\n"
+                f"[HARNESS² COMPOSE PHASE]\n"
+                f"You have 3 probed candidate solutions for the task below. Synthesize ONE superior final response (and ensure all required output files in the current workspace are written/updated accurately):\n"
+                f"1. Keeps the highest-scoring verified structures, figures, code, and reasoning.\n"
+                f"2. Fixes any gaps, missing deliverables, or constraint violations noted in the Probe scores.\n"
+                f"3. Delivers a single cohesive, complete, high-precision final artifact.\n\n"
+                f"ORIGINAL TASK:\n{prompt[:2500]}\n\n"
+                f"PROBED CANDIDATES:\n{cand_blocks}\n\n"
+                f"Provide the final composed response directly:"
+            )
+            ok_c, raw_output, lat_c, in_c, out_c, tot_c = call_model_live(compose_prompt, model=model, timeout=tier_timeout, cwd=sandbox)
+            latency += lat_c
+            in_tok += in_c
+            out_tok += out_c
+            tot_tok += tot_c
+            success = ok_c
+            if not success:
+                raw_output = candidates[0][1]
+                success = True
+        else:
+            # 1. Single model call (S1 or S4 Turn 1)
+            success, raw_output, latency, in_tok, out_tok, tot_tok = call_model_live(
+                prompt, model=model, timeout=tier_timeout, cwd=sandbox
+            )
+
+        if not success:
+            return {
+                "task_id": tid,
+                "tier": tier_info["tier"],
+                "suite": suite,
+                "passed": False,
+                "infra_error": True,
+                "rubric_score": 0.0,
+                "latency_s": round(latency, 2),
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "total_tokens": tot_tok,
+                "reason": f"Model call failed: {raw_output[:120]}",
+                "model": model,
+                "scenario": scenario
+            }
+
+        # 2. Verification (include newly created workspace files for Judge)
+        artifacts_preview = _collect_new_artifacts(sandbox, before_snap)
+        eval_payload = f"{raw_output}\n\n{artifacts_preview}" if artifacts_preview else raw_output
+
+        rubric_score: Optional[float] = None
+        if use_rubric_judge and t_type == "open_world_rubric":
+            j_mod = judge_model or model
+            passed, verif_msg, rubric_score, j_in, j_out_t, j_tot = verify_open_world_llm_judge(task, eval_payload, j_mod)
+            in_tok += j_in
+            out_tok += j_out_t
+            tot_tok += j_tot
+        else:
+            passed, verif_msg = verify_task_output(t_type, task, eval_payload)
+
+        # 3. S4 Scaffolding Reflection Loop (Test-Time Search / Self-Correction feedback turn)
+        if not passed and scenario == "S4" and success:
+            reflection_prompt = (
+                f"{S4_RULES_DIRECTIVE}\n\n"
+                f"[HARNESS VERIFICATION FAILURE FEEDBACK - SELF CORRECTION TURN]\n"
+                f"Your previous attempt failed the automated verification gate:\n"
+                f">>> DEFECT DETECTED: {verif_msg}\n\n"
+                f"ORIGINAL CONTRACT & TASK:\n"
+                f"{prompt}\n\n"
+                f"CORRECTION MANDATE:\n"
+                f"1. Thoroughly diagnose why the failure occurred from the defect message.\n"
+                f"2. Fix all syntax, logic, formatting, and boundary defects.\n"
+                f"3. Strictly adhere to rules (Decimal precision, UTC Z, zero suppress directives).\n"
+                f"4. Provide the complete corrected solution directly now."
+            )
+            succ2, raw2, lat2, in2, out2, tot2 = call_model_live(
+                reflection_prompt, model=model, timeout=tier_timeout, cwd=sandbox
+            )
+            latency += lat2
+            in_tok += in2
+            out_tok += out2
+            tot_tok += tot2
+
+            if succ2:
+                art2 = _collect_new_artifacts(sandbox, before_snap)
+                eval2 = f"{raw2}\n\n{art2}" if art2 else raw2
+                if use_rubric_judge and t_type == "open_world_rubric":
+                    p2, msg2, rubric_score, j_in2, j_out2, j_tot2 = verify_open_world_llm_judge(task, eval2, judge_model or model)
+                    in_tok += j_in2
+                    out_tok += j_out2
+                    tot_tok += j_tot2
+                else:
+                    p2, msg2 = verify_task_output(t_type, task, eval2)
+                if p2:
+                    passed = True
+                    verif_msg = f"Self-corrected on Turn 2 (Scaffolding): {msg2}"
+                else:
+                    verif_msg = f"Failed after Turn 2: {msg2}"
+
+        res_obj = {
             "task_id": tid,
             "tier": tier_info["tier"],
             "suite": suite,
-            "passed": False,
-            "infra_error": True,
+            "passed": passed,
+            "infra_error": False,
             "latency_s": round(latency, 2),
             "input_tokens": in_tok,
             "output_tokens": out_tok,
             "total_tokens": tot_tok,
-            "reason": f"Model call failed: {raw_output[:120]}",
+            "reason": verif_msg,
             "model": model,
             "scenario": scenario
         }
-
-    # 2. Verification
-    passed, verif_msg = verify_task_output(t_type, task, raw_output)
-
-    # 3. S4 Scaffolding Reflection Loop (Test-Time Search / Self-Correction feedback turn)
-    if not passed and scenario == "S4" and success:
-        reflection_prompt = (
-            f"{S4_RULES_DIRECTIVE}\n\n"
-            f"[HARNESS VERIFICATION FAILURE FEEDBACK - SELF CORRECTION TURN]\n"
-            f"Your previous attempt failed the automated verification gate:\n"
-            f">>> DEFECT DETECTED: {verif_msg}\n\n"
-            f"ORIGINAL CONTRACT & TASK:\n"
-            f"{prompt}\n\n"
-            f"CORRECTION MANDATE:\n"
-            f"1. Thoroughly diagnose why the failure occurred from the defect message.\n"
-            f"2. Fix all syntax, logic, formatting, and boundary defects.\n"
-            f"3. Strictly adhere to rules (Decimal precision, UTC Z, zero suppress directives).\n"
-            f"4. Provide the complete corrected solution directly now."
-        )
-        succ2, raw2, lat2, in2, out2, tot2 = call_model_live(
-            reflection_prompt, model=model, timeout=tier_timeout
-        )
-        latency += lat2
-        in_tok += in2
-        out_tok += out2
-        tot_tok += tot2
-
-        if succ2:
-            p2, msg2 = verify_task_output(t_type, task, raw2)
-            if p2:
-                passed = True
-                verif_msg = f"Self-corrected on Turn 2 (Scaffolding): {msg2}"
-            else:
-                verif_msg = f"Failed after Turn 2: {msg2}"
-
-    return {
-        "task_id": tid,
-        "tier": tier_info["tier"],
-        "suite": suite,
-        "passed": passed,
-        "infra_error": False,
-        "latency_s": round(latency, 2),
-        "input_tokens": in_tok,
-        "output_tokens": out_tok,
-        "total_tokens": tot_tok,
-        "reason": verif_msg,
-        "model": model,
-        "scenario": scenario
-    }
+        if rubric_score is not None:
+            res_obj["rubric_score"] = rubric_score
+        return res_obj
+    finally:
+        if sandbox and os.path.isdir(sandbox):
+            shutil.rmtree(sandbox, ignore_errors=True)
 
 S1_BASELINE_FILE = os.path.join(LIVE_RUNS_DIR, "live_20261123_073808.jsonl")
 
-def load_s1_baseline_stats() -> Dict[str, Dict[str, Any]]:
+def load_s1_baseline_stats(baseline_file: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
     """Loads baseline S1 Live statistics keyed by suite_key for side-by-side comparison."""
     stats: Dict[str, Dict[str, Any]] = {}
-    if os.path.exists(S1_BASELINE_FILE):
+    target_file = baseline_file or S1_BASELINE_FILE
+    if os.path.exists(target_file):
         try:
-            with open(S1_BASELINE_FILE, "r", encoding="utf-8") as f:
+            with open(target_file, "r", encoding="utf-8") as f:
                 for line in f:
                     if not line.strip():
                         continue
@@ -745,11 +1164,13 @@ def load_s1_baseline_stats() -> Dict[str, Dict[str, Any]]:
                     if not suite:
                         continue
                     if suite not in stats:
-                        stats[suite] = {"passed": 0, "total": 0, "tokens": 0}
+                        stats[suite] = {"passed": 0, "total": 0, "tokens": 0, "scores": []}
                     stats[suite]["total"] += 1
                     if d.get("passed"):
                         stats[suite]["passed"] += 1
                     stats[suite]["tokens"] += d.get("total_tokens", 0)
+                    if "rubric_score" in d:
+                        stats[suite]["scores"].append(float(d["rubric_score"]))
         except Exception:
             pass
     return stats
@@ -761,10 +1182,19 @@ def run_live_benchmarks(
     model: str = "gemini-4-hydrogen-medium",
     resume_file: Optional[str] = None,
     scenario: str = "S4",
-    legacy_10_tiers: bool = False
+    legacy_10_tiers: bool = False,
+    harness2: bool = False,
+    use_rubric_judge: bool = False,
+    judge_model: Optional[str] = None,
+    s1_baseline_file: Optional[str] = None
 ) -> Dict[str, Any]:
     """Runs live evaluation across the specified tiers with token tracking and doubled timeouts."""
-    active_config = LEGACY_10_TIER_CONFIG if legacy_10_tiers else CORE_5_TIER_CONFIG
+    if harness2:
+        active_config = HARNESS2_3_TIER_CONFIG
+    elif legacy_10_tiers:
+        active_config = LEGACY_10_TIER_CONFIG
+    else:
+        active_config = CORE_5_TIER_CONFIG
     tiers_to_run = [t for t in active_config if selected_tiers is None or t["tier"] in selected_tiers]
 
     cached_results: Dict[str, Dict[str, Any]] = {}
@@ -843,7 +1273,7 @@ def run_live_benchmarks(
             with ThreadPoolExecutor(max_workers=workers) as executor:
                 futures = []
                 for t in tasks_to_execute:
-                    futures.append(executor.submit(execute_tier_task, t, t_info, model, scenario))
+                    futures.append(executor.submit(execute_tier_task, t, t_info, model, scenario, use_rubric_judge, judge_model))
                     time.sleep(0.1)  # small stagger to prevent burst rate spikes
                 for fut in as_completed(futures):
                     res = fut.result()
@@ -868,19 +1298,12 @@ def run_live_benchmarks(
     summary_table = []
     total_passed = 0
     total_tasks_run = 0
-    total_infra_errors = 0
     total_latency = 0.0
     sum_in_tokens = 0
     sum_out_tokens = 0
     sum_total_tokens = 0
 
-    s1_stats = load_s1_baseline_stats() if scenario == "S4" else {}
-
-    def _is_infra_err(rec: Dict[str, Any]) -> bool:
-        if rec.get("infra_error"):
-            return True
-        rsn = rec.get("reason", "").lower()
-        return any(k in rsn for k in ("quota reached", "timeout after", "cli error", "individual quota"))
+    s1_stats = load_s1_baseline_stats(s1_baseline_file) if scenario in ("S4", "H2") else {}
 
     for t_info in tiers_to_run:
         tn = t_info["tier"]
@@ -889,9 +1312,7 @@ def run_live_benchmarks(
             continue
         p = sum(1 for r in res_list if r["passed"])
         tot = len(res_list)
-        infra_err = sum(1 for r in res_list if _is_infra_err(r))
-        valid_tot = tot - infra_err
-        rate = round(p / valid_tot * 100.0, 1) if valid_tot else 0.0
+        rate = round(p / tot * 100.0, 1)
         avg_lat = round(sum(r["latency_s"] for r in res_list) / tot, 2)
         in_t = sum(r.get("input_tokens", 0) for r in res_list)
         out_t = sum(r.get("output_tokens", 0) for r in res_list)
@@ -899,7 +1320,6 @@ def run_live_benchmarks(
 
         total_passed += p
         total_tasks_run += tot
-        total_infra_errors += infra_err
         total_latency += sum(r["latency_s"] for r in res_list)
         sum_in_tokens += in_t
         sum_out_tokens += out_t
@@ -913,17 +1333,21 @@ def run_live_benchmarks(
         s1_total = s1_t_data.get("total", 0)
         s1_rate = round(s1_pass / s1_total * 100.0, 1) if s1_total else 0.0
         delta_gain = round(rate - s1_rate, 1)
+        scores = [float(r["rubric_score"]) for r in res_list if "rubric_score" in r]
+        mean_score = round(sum(scores) / len(scores), 1) if scores else None
+        s1_scores = s1_t_data.get("scores", [])
+        s1_mean_score = round(sum(s1_scores) / len(s1_scores), 1) if s1_scores else None
 
         summary_table.append({
             "tier": tn,
             "name": t_info["name"],
             "suite": t_info["suite_key"],
             "passed": p,
-            "valid_total": valid_tot,
-            "infra_errors": infra_err,
             "total": tot,
             "pass_rate": rate,
+            "mean_score": mean_score,
             "s1_pass_rate": s1_rate,
+            "s1_mean_score": s1_mean_score,
             "delta_gain": delta_gain,
             "avg_latency": avg_lat,
             "in_tokens": in_t,
@@ -933,25 +1357,26 @@ def run_live_benchmarks(
             "cost_usd": round(cost_est, 4)
         })
 
-    total_valid_run = total_tasks_run - total_infra_errors
-    overall_pass_rate = round(total_passed / total_valid_run * 100.0, 1) if total_valid_run else 0.0
-    infra_err_rate = round(total_infra_errors / total_tasks_run * 100.0, 1) if total_tasks_run else 0.0
-    run_health = f"⚠️ DEGRADED (Infra error rate {infra_err_rate}% > 5%)" if infra_err_rate > 5.0 else f"✅ VALID (Infra error rate {infra_err_rate}%)"
+    overall_pass_rate = round(total_passed / total_tasks_run * 100.0, 1) if total_tasks_run else 0.0
     overall_avg_lat = round(total_latency / total_tasks_run, 2) if total_tasks_run else 0.0
     total_cost_usd = round((sum_in_tokens * 0.075 / 1_000_000) + (sum_out_tokens * 0.30 / 1_000_000), 4)
 
     # Write Markdown report
+    scenario_desc = {
+        "S1": "Vanilla LLM (1-pass)",
+        "S4": "Rules + Skills + Harness Scaffolding",
+        "H2": "Harness²-style (Propose K=3 -> Probe -> Compose + Rules/Skills)"
+    }.get(scenario, scenario)
     md_lines = [
         f"# Báo Cáo Đo Lường Năng Lực & Tiêu Thụ Token Thực Tế - Kịch Bản {scenario}",
         f"",
         f"- **Mã lượt chạy (Run ID):** `{run_id}`",
-        f"- **Trạng thái hạ tầng:** {run_health}",
-        f"- **Kịch bản thực thi:** `{scenario}` ({'Rules + Skills + Harness Scaffolding' if scenario == 'S4' else 'Vanilla LLM'})",
+        f"- **Kịch bản thực thi:** `{scenario}` ({scenario_desc})",
         f"- **Thời điểm thực thi (UTC):** `{datetime.now(timezone.utc).isoformat()}`",
         f"- **Mô hình suy luận:** `{model}` (Google Antigravity Native Live API)",
         f"- **Số luồng song song (Workers):** `{workers}`",
         f"- **Tổng thời gian hoàn thành:** `{total_elapsed:.1f} giây` (~{total_elapsed/60:.1f} phút)",
-        f"- **Tổng số bài toán kiểm chứng:** `{total_passed}/{total_valid_run}` bài hợp lệ vượt qua (**{overall_pass_rate}%**) | Lỗi hạ tầng (Quota/Timeout/CLI): `{total_infra_errors}/{total_tasks_run}`",
+        f"- **Tổng số bài toán kiểm chứng:** `{total_passed}/{total_tasks_run}` bài vượt qua (**{overall_pass_rate}%**)",
         f"- **Tổng token tiêu tốn:** `{sum_total_tokens:,} tokens` (Input: `{sum_in_tokens:,}` | Output: `{sum_out_tokens:,}`)",
         f"- **Chi phí API ước tính:** `${total_cost_usd} USD`",
         f"- **Độ trễ phản hồi trung bình:** `{overall_avg_lat}s / bài toán`",
@@ -965,27 +1390,29 @@ def run_live_benchmarks(
     ]
 
     for row in summary_table:
-        err_note = f" ({row['infra_errors']} err)" if row.get("infra_errors", 0) else ""
+        score_str = f" (Mean: {row['mean_score']}%)" if row.get("mean_score") is not None else ""
         md_lines.append(
-            f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['passed']}/{row['valid_total']}{err_note} | **{row['pass_rate']}%** | {row['in_tokens']:,} | {row['out_tokens']:,} | **{row['total_tokens']:,}** | ${row['cost_usd']:.4f} | {row['avg_latency']}s |"
+            f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['passed']}/{row['total']} | **{row['pass_rate']}%{score_str}** | {row['in_tokens']:,} | {row['out_tokens']:,} | **{row['total_tokens']:,}** | ${row['cost_usd']:.4f} | {row['avg_latency']}s |"
         )
 
-    if scenario == "S4":
+    if scenario in ("S4", "H2"):
         md_lines.extend([
             f"",
             f"---",
             f"",
-            f"## Bảng Đối Chiếu Năng Lực Trực Tiếp: S1 (Vanilla) vs S4 (Rules + Skills + Harness Scaffolding)",
+            f"## Bảng Đối Chiếu Năng Lực Trực Tiếp: S1 (Vanilla) vs {scenario} ({scenario_desc})",
             f"",
-            f"| Tier | Tên Tầng Thử Thách | Bộ Benchmark | S1 Live Pass (%) | S4 Live Pass (%) | Bước Nhảy Năng Lực (Δ) | S1 Tokens | S4 Tokens | Overhead Token |",
+            f"| Tier | Tên Tầng Thử Thách | Bộ Benchmark | S1 Live Pass (%) | {scenario} Live Pass (%) | Bước Nhảy Năng Lực (Δ) | S1 Tokens | {scenario} Tokens | Overhead Token |",
             f"| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |"
         ])
         for row in summary_table:
             gain_icon = "📈" if row["delta_gain"] > 0 else ("📉" if row["delta_gain"] < 0 else "➖")
             tok_overhead = row["total_tokens"] - row["s1_tokens"]
             tok_pct = round((tok_overhead / row["s1_tokens"] * 100.0), 1) if row["s1_tokens"] else 0.0
+            s1_sc = f" (Mean: {row['s1_mean_score']}%)" if row.get("s1_mean_score") is not None else ""
+            h2_sc = f" (Mean: {row['mean_score']}%)" if row.get("mean_score") is not None else ""
             md_lines.append(
-                f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['s1_pass_rate']}% | **{row['pass_rate']}%** | {gain_icon} **{row['delta_gain']:+0.1f}%** | {row['s1_tokens']:,} | {row['total_tokens']:,} | {tok_pct:+0.1f}% |"
+                f"| **Tier {row['tier']}** | {row['name']} | `{row['suite']}` | {row['s1_pass_rate']}%{s1_sc} | **{row['pass_rate']}%{h2_sc}** | {gain_icon} **{row['delta_gain']:+0.1f}%** | {row['s1_tokens']:,} | {row['total_tokens']:,} | {tok_pct:+0.1f}% |"
             )
 
     md_lines.extend([
@@ -1032,8 +1459,12 @@ def main():
     parser.add_argument("--workers", type=int, default=4, help="Số luồng song song (mặc định: 4)")
     parser.add_argument("--model", type=str, default="gemini-4-hydrogen-medium", help="Mô hình suy luận (mặc định: gemini-4-hydrogen-medium)")
     parser.add_argument("--resume", type=str, default="", help="Tệp checkpoint jsonl đã chạy để tái sử dụng kết quả hợp lệ")
-    parser.add_argument("--scenario", type=str, default="S4", choices=["S1", "S4"], help="Kịch bản kiến trúc: S1 (Vanilla) hoặc S4 (Rules + Skills + Harness Scaffolding)")
+    parser.add_argument("--scenario", type=str, default="S4", choices=["S1", "S4", "H2"], help="Kịch bản kiến trúc: S1 (Vanilla), S4 (Rules+Skills+Reflection), hoặc H2 (Harness² Propose-Probe-Compose K=3)")
     parser.add_argument("--legacy-10-tiers", action="store_true", help="Sử dụng cấu hình 10 Tiers cũ thay vì 5 Tiers chuẩn mới")
+    parser.add_argument("--harness2", action="store_true", help="Chạy 3 bộ benchmark chính thức của paper Harness² (WorkBuddy, JobBench, Harvey LAB)")
+    parser.add_argument("--rubric-judge", action="store_true", help="Dùng LLM-as-a-Judge chấm theo từng tiêu chí rubric_json/gold_answer cho open_world_rubric")
+    parser.add_argument("--judge-model", type=str, default="", help="Model dùng cho LLM-Judge (mặc định dùng chung --model)")
+    parser.add_argument("--s1-baseline", type=str, default="", help="Tệp JSONL S1 baseline để đối chiếu trực tiếp")
 
     args = parser.parse_args()
 
@@ -1048,7 +1479,11 @@ def main():
         model=args.model,
         resume_file=args.resume or None,
         scenario=args.scenario,
-        legacy_10_tiers=args.legacy_10_tiers
+        legacy_10_tiers=args.legacy_10_tiers,
+        harness2=args.harness2,
+        use_rubric_judge=args.rubric_judge,
+        judge_model=args.judge_model or None,
+        s1_baseline_file=args.s1_baseline or None
     )
 
 if __name__ == "__main__":
