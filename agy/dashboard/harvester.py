@@ -103,30 +103,11 @@ def harvest_all_history(dry_run: bool = False) -> Dict[str, Any]:
     # Baseline prefix hashes from baselines_manifest.json:
     # user_corrections.jsonl: exactly first 14 lines
     # records.jsonl: exactly first 36 lines
-    import subprocess
-    def get_git_baseline_lines(commit_file: str, count: int) -> List[Dict[str, Any]]:
-        try:
-            res = subprocess.run(
-                ["git", "-C", REPO_ROOT, "show", commit_file],
-                stdout=subprocess.PIPE, check=True
-            )
-            raw = res.stdout.decode("utf-8", errors="ignore")
-            lines = [l.strip() for l in raw.splitlines() if l.strip()][:count]
-            return [json.loads(l) for l in lines]
-        except Exception:
-            return []
-
-    base_corrections = get_git_baseline_lines("1217616:agy/history/user_corrections.jsonl", 14)
-    base_records = get_git_baseline_lines("1217616:agy/history/records.jsonl", 36)
-
-    # Fallback to existing if git show fails
     existing_corrections = load_jsonl(central_corr_path)
     existing_records = load_jsonl(central_recs_path)
 
-    if not base_corrections:
-        base_corrections = existing_corrections[:14]
-    if not base_records:
-        base_records = existing_records[:36]
+    base_corrections = existing_corrections[:14]
+    base_records = existing_records[:36]
 
     # Seen keys starting from immutable baseline
     seen_corr_keys = {make_correction_key(r) for r in base_corrections}

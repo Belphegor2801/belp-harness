@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "1.0.0",
   "description": "Immutable baselines manifest for deterministic anti-tampering verification",
-  "manifest_created_at": "2026-11-29T09:15:10.781910+00:00",
-  "merkle_root": "7fdea9d65e83de30fb7bd9c9610e65e63b9ec0bf6479033cdc2713e636a3a541",
-  "merkle_leaf_count": 129,
+  "manifest_created_at": "2026-12-14T03:37:09.313837+00:00",
+  "merkle_root": "4aded4f9cc6dd44071d1265c1eba947398307cb5c1643255882e2f6a503bd9f8",
+  "merkle_leaf_count": 130,
   "protected_files": {
     "agy/eval/ast_safety_guard.py": {
       "sha256": "5efe67444bc5240fae31d9c20ef536f1174cc0ca830806eadb4a771978717536",
@@ -57,7 +57,7 @@
       "description": "Deterministic token attribution and learning overhead measurement"
     },
     "agy/eval/record_learning.py": {
-      "sha256": "1e9b7eb412e04db93b0f5925a19926ab5a1c43d7ef3ef342431433068937b67e",
+      "sha256": "a91473249c0fcda9c04073b154208078187e1bf167ffd81e81702e9a602e21d8",
       "category": "evaluator_engine",
       "description": "Evolution milestone logger with token metrics attribution"
     },
@@ -77,7 +77,7 @@
       "description": "Rules & skills compiler bundling to AGENTS.md"
     },
     "agy/eval/config.json": {
-      "sha256": "b4d80f949f6f3f95e3372f28a711efe14c675c7d2677daf917388a010508f148",
+      "sha256": "e24008418d41fd4b1ac4b215bddd24e302815133b01b966f2769d028bb6781f7",
       "category": "evaluator_config",
       "description": "Centralized evaluator parameters and Golden Regression Benchmarks manifest"
     },
@@ -104,13 +104,13 @@
   },
   "append_only_files": {
     "agy/history/records.jsonl": {
-      "baseline_count": 60,
-      "baseline_prefix_hash": "3fce30e0d077a989d05ec67553d72865bd628f68ede29f80b5cd413b30d695c6",
+      "baseline_count": 66,
+      "baseline_prefix_hash": "ae82e2c141981f7394d87d7663bead322f56749cd247ee86759e2d22dff35c87",
       "description": "Immutable append-only episodic learning history ledger"
     },
     "agy/history/user_corrections.jsonl": {
-      "baseline_count": 48,
-      "baseline_prefix_hash": "5e1e6af5d9ba48a9a9b80b734aeffa0753f9a299595d57330884eb122090555e",
+      "baseline_count": 54,
+      "baseline_prefix_hash": "e8129288ff14c114bad48e7e55f6f657c17f7fd5abd96893de8ffcb809e2c139",
       "description": "Immutable append-only episodic learning history ledger"
     }
   },
